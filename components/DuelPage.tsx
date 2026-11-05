@@ -607,7 +607,7 @@ export default function DuelPage({
       {["expired", "cancelled"].includes(room.status) && (
         <div className="feedback info">
           <Clock3 size={17} />
-          <span>A partida expirou. Crie uma nova conexão.</span>
+          <span>A partida foi encerrada. Crie uma nova conexão.</span>
           <button onClick={leave}>Voltar ao lobby</button>
         </div>
       )}

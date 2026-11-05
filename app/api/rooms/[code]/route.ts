@@ -59,9 +59,9 @@ export async function DELETE(request: Request, { params }: Context) {
     roomView(room, player);
     await database()
       .prepare(
-        "UPDATE rooms SET status='cancelled' WHERE code=? AND status IN ('waiting','playing')",
+        "UPDATE rooms SET status='cancelled',finished_at=? WHERE code=? AND status IN ('waiting','playing')",
       )
-      .bind(room.code)
+      .bind(Date.now(),room.code)
       .run();
     return Response.json(
       { room: roomView(await findRoom(room.code), player) },
