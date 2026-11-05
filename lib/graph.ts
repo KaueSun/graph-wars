@@ -30,64 +30,128 @@ export function generateGraph(
   seed: string,
   difficulty: Difficulty = "beginner",
 ): Graph {
-  const random = randomFromSeed(`${seed}:${difficulty}`);
-  const n = { beginner: 7, intermediate: 9, advanced: 11 }[difficulty];
-  const positions = [
-    [90, 220],
-    [260, 95],
-    [260, 345],
-    [430, 220],
-    [600, 95],
-    [600, 345],
-    [770, 220],
-    [430, 45],
-    [430, 395],
-    [90, 65],
-    [770, 395],
+  const random = randomFromSeed(`v3:${seed}:${difficulty}`);
+  const [low, spread, extra, maxWeight] = {
+    beginner: [6, 3, 2, 9],
+    intermediate: [9, 3, 5, 16],
+    advanced: [12, 3, 9, 25],
+  }[difficulty];
+  const n = low + Math.floor(random() * spread);
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const angle = random() * Math.PI * 2;
+  const layout = Math.floor(random() * 3);
+  const nodes = order
+    .map((label, i) => {
+      const theta = angle + (i * Math.PI * 2) / n + (random() - 0.5) * 0.16;
+      const radius = 0.82 + random() * 0.18;
+      const inner = layout === 2 && i < Math.floor(n / 3);
+      const x =
+        layout === 1
+          ? 100 + (i % 4) * 205 + (random() - 0.5) * 35
+          : 430 + (inner ? 135 : 335) * radius * Math.cos(theta);
+      const y =
+        layout === 1
+          ? 80 +
+            Math.floor(i / 4) * (280 / Math.max(1, Math.ceil(n / 4) - 1)) +
+            (random() - 0.5) * 25
+          : 218 + (inner ? 70 : 155) * radius * Math.sin(theta);
+      return { id: String.fromCharCode(65 + label), x, y };
+    })
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const edges: Edge[] = [];
+  const degree = Array(n).fill(0);
+  const add = (a: number, b: number) => {
+    if (
+      a === b ||
+      edges.some(
+        (e) =>
+          (e.a === nodes[a].id && e.b === nodes[b].id) ||
+          (e.b === nodes[a].id && e.a === nodes[b].id),
+      )
+    )
+      return false;
+    edges.push({
+      id: `e${edges.length}`,
+      a: nodes[a].id,
+      b: nodes[b].id,
+      weight: 1 + Math.floor(random() * maxWeight),
+    });
+    degree[a]++;
+    degree[b]++;
+    return true;
+  };
+  // A random spanning tree guarantees connectivity; there is no fixed backbone.
+  for (let i = 1; i < n; i++) add(order[i], order[Math.floor(random() * i)]);
+  const candidates: { a: number; b: number; priority: number }[] = [];
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++)
+      candidates.push({ a, b, priority: random() });
+  const minimumExtra = { beginner: 1, intermediate: 3, advanced: 6 }[
+    difficulty
   ];
-  const nodes = positions
-    .slice(0, n)
-    .map(([x, y], i) => ({ id: String.fromCharCode(65 + i), x, y }));
-  const base: [number, number][] = [
-    [0, 1],
-    [0, 2],
-    [1, 2],
-    [1, 3],
-    [1, 4],
-    [2, 3],
-    [2, 5],
-    [3, 4],
-    [3, 5],
-    [4, 5],
-    [4, 6],
-    [5, 6],
-  ];
-  if (n > 7) base.push([1, 7], [4, 7], [3, 7], [2, 8], [5, 8], [3, 8]);
-  if (n > 9) base.push([0, 9], [1, 9], [5, 10], [6, 10], [8, 10]);
-  const backbone = new Set([
-    "0-1",
-    "0-2",
-    "1-3",
-    "2-5",
-    "3-4",
-    "4-6",
-    "1-7",
-    "2-8",
-    "0-9",
-    "6-10",
-  ]);
-  const topology = base.filter(
-    ([a, b]) =>
-      seed === "first-contact" || backbone.has(`${a}-${b}`) || random() < 0.72,
+  const target =
+    n - 1 + minimumExtra + Math.floor(random() * (extra - minimumExtra + 1));
+  for (const { a, b } of candidates.sort((a, b) => a.priority - b.priority)) {
+    if (edges.length >= target) break;
+    if (degree[a] < 4 && degree[b] < 4) add(a, b);
+  }
+  if (degree[0] === n - 1) {
+    // Avoid the rare star centered on A: move one spoke to a different room.
+    const a = nodes[1].id,
+      b = nodes[2].id;
+    const index = edges.findIndex(
+      (e) => (e.a === "A" && e.b === a) || (e.b === "A" && e.a === a),
+    );
+    edges.splice(index, 1);
+    add(1, 2);
+    edges.forEach((edge, i) => {
+      edge.id = `e${i}`;
+    });
+  }
+  // Relax the layout once, outside rendering; repel nodes to keep labels apart.
+  for (let step = 0; step < 90; step++) {
+    const delta = nodes.map(() => ({ x: 0, y: 0 }));
+    for (let a = 0; a < n; a++)
+      for (let b = a + 1; b < n; b++) {
+        const dx = nodes[a].x - nodes[b].x,
+          dy = (nodes[a].y - nodes[b].y) * 1.6;
+        const distance = Math.max(8, Math.hypot(dx, dy)),
+          force = Math.min(4, 1700 / (distance * distance));
+        delta[a].x += (dx / distance) * force;
+        delta[a].y += (dy / distance) * force;
+        delta[b].x -= (dx / distance) * force;
+        delta[b].y -= (dy / distance) * force;
+      }
+    for (let i = 0; i < n; i++) {
+      nodes[i].x = Math.max(65, Math.min(795, nodes[i].x + delta[i].x));
+      nodes[i].y = Math.max(65, Math.min(365, nodes[i].y + delta[i].y));
+    }
+  }
+  // Choose a distant objective so a single click cannot finish a path mission.
+  const hops = new Map<string, number>([["A", 0]]),
+    queue = ["A"];
+  for (let i = 0; i < queue.length; i++) {
+    for (const edge of edges) {
+      const next =
+        edge.a === queue[i] ? edge.b : edge.b === queue[i] ? edge.a : null;
+      if (next && !hops.has(next)) {
+        hops.set(next, hops.get(queue[i])! + 1);
+        queue.push(next);
+      }
+    }
+  }
+  const farthest = Math.max(...hops.values());
+  const goals = nodes.filter(
+    (node) => hops.get(node.id)! >= Math.max(2, farthest - 1),
   );
-  const edges = topology.map(([a, b], i) => ({
-    id: `e${i}`,
-    a: nodes[a].id,
-    b: nodes[b].id,
-    weight: 1 + Math.floor(random() * 9),
-  }));
-  return { nodes, edges, start: "A", end: "G", seed };
+  const end = goals[Math.floor(random() * goals.length)].id;
+  return { nodes, edges, start: "A", end, seed };
 }
+
 export function neighbors(graph: Graph, id: string) {
   return graph.edges
     .filter((e) => e.a === id || e.b === id)

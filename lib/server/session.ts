@@ -1,11 +1,8 @@
-import { env } from "cloudflare:workers";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+export { database } from "@/db/client";
+import { database } from "@/db/client";
+import { getAccountUser } from "@/lib/server/auth";
 import type { GuestProfile } from "@/lib/profile";
 
-export function database() {
-  if (!env.DB) throw new Error("Database unavailable");
-  return env.DB;
-}
 export async function tokenHash(token: string) {
   const hash = await crypto.subtle.digest(
     "SHA-256",
@@ -32,7 +29,7 @@ export async function getGuest(request: Request): Promise<GuestProfile | null> {
     .first<GuestProfile>();
 }
 export async function getPlayer(request: Request) {
-  const user = await getChatGPTUser();
+  const user = await getAccountUser();
   if (user) {
     const row = await database()
       .prepare("SELECT display_name FROM profiles WHERE user_id = ?")

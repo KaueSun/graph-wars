@@ -2,7 +2,7 @@ export type AccountProfile = {
   userId: string;
   displayName: string;
   email: string;
-  provider: "ChatGPT";
+  provider: "GitHub";
   createdAt: number;
   updatedAt: number;
 };
@@ -25,8 +25,22 @@ export function validateDisplayName(value: unknown): string {
 
 export function isSameOriginMutation(request: Request): boolean {
   const origin = request.headers.get("origin");
+  const url = new URL(request.url);
+  let sameOrigin = origin === url.origin;
+  // Next's Node server can expose an internal hostname in request.url.
+  // Browser-supplied Host still names the requested public origin.
+  if (origin && !sameOrigin) {
+    try {
+      const supplied = new URL(origin);
+      sameOrigin =
+        supplied.host === request.headers.get("host") &&
+        supplied.protocol === url.protocol;
+    } catch {
+      return false;
+    }
+  }
   return (
-    origin === new URL(request.url).origin &&
+    sameOrigin &&
     request.headers.get("content-type")?.split(";")[0].trim() ===
       "application/json"
   );

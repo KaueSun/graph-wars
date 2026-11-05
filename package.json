@@ -1,41 +1,44 @@
 {
   "name": "graph-wars",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/run-framework.mjs dev",
-    "build": "node scripts/run-framework.mjs build",
+    "dev": "next dev",
+    "build": "next build --webpack",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
+    "start": "next start",
     "install:ci": "node scripts/install-ci.mjs",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "drizzle-orm": "0.45.2",
+    "lucide-react": "^0.468.0",
     "next": "16.4.5",
+    "next-auth": "^5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "lucide-react": "^0.468.0",
-    "drizzle-orm": "0.45.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.67.0",
+    "@cloudflare/workers-types": "5.20261104.1",
     "@tailwindcss/postcss": "4.2.1",
-    "tailwindcss": "4.2.1",
     "@types/node": "^22.19.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "typescript": "^5.9.3",
-    "tsx": "^4.20.0",
-    "@cloudflare/vite-plugin": "1.67.0",
-    "@cloudflare/workers-types": "5.20261104.1",
     "@vitejs/plugin-react": "6.0.2",
     "@vitejs/plugin-rsc": "^0.5.37",
     "drizzle-kit": "0.31.10",
     "json-rpc-2.0": "1.7.1",
     "raw-body": "3.0.2",
     "react-server-dom-webpack": "19.3.1",
+    "tailwindcss": "4.2.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
     "vinext": "1.4.3",
     "vite": "8.3.6",
     "wrangler": "4.158.0"
@@ -45,5 +48,8 @@
       "esbuild": "0.25.12"
     },
     "fflate": "0.7.5"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

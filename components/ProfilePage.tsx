@@ -170,7 +170,7 @@ export default function ProfilePage({
         </div>
         <a className="button white guest-oauth" href={signInPath} target="_top">
           <LogIn size={17} />
-          Continuar com ChatGPT
+          Continuar com GitHub
         </a>
         <div className="profile-trust">
           <ShieldCheck size={17} />
@@ -217,7 +217,7 @@ export default function ProfilePage({
         </div>
         <span className="account-connected">
           <ShieldCheck size={15} />
-          Conectado com ChatGPT
+          Conectado com GitHub
         </span>
       </aside>
       <div className="profile-details">
@@ -295,7 +295,7 @@ export default function ProfilePage({
             <div>
               <dt>Provedor</dt>
               <dd>
-                ChatGPT <span>OAuth</span>
+                GitHub <span>OAuth</span>
               </dd>
             </div>
             <div>

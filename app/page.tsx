@@ -1,5 +1,5 @@
 import Arena from "@/components/Arena";
-import { chatGPTSignInPath, chatGPTSignOutPath } from "./chatgpt-auth";
+import { accountSignInPath, accountSignOutPath } from "@/lib/server/auth";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -20,8 +20,8 @@ export default async function Page({
           : "arena"
       }
       authPaths={{
-        signIn: chatGPTSignInPath(returnTo),
-        signOut: chatGPTSignOutPath("/?view=profile"),
+        signIn: accountSignInPath(returnTo),
+        signOut: accountSignOutPath("/?view=profile"),
       }}
     />
   );

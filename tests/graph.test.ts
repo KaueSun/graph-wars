@@ -197,7 +197,8 @@ for (const difficulty of [
       assert.ok(coloring.count <= 5);
       assert.ok(validateColoring(g, coloring.colors).valid);
       assert.equal(canColor(g, coloring.count - 1), false);
-      assert.ok(g.edges.every((e) => e.weight >= 1 && e.weight <= 9));
+      const maxWeight = { beginner: 9, intermediate: 16, advanced: 25 }[difficulty];
+      assert.ok(g.edges.every((e) => e.weight >= 1 && e.weight <= maxWeight));
     }
   });
 test("Scoring rewards efficiency and enforces lower bound", () => {

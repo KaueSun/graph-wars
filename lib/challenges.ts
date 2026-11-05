@@ -31,24 +31,32 @@ export function generateChallenge(
   difficulty: Difficulty,
   mode: Mode,
 ): Graph {
-  const graph = generateGraph(seed, difficulty);
-  if (mode === "maze")
-    return {
-      ...graph,
-      edges: graph.edges.map((e) => ({ ...e, weight: 1 })),
-      checkpoint:
-        difficulty === "beginner"
-          ? "D"
-          : difficulty === "intermediate"
-            ? "H"
-            : "J",
-      blocked:
-        difficulty === "beginner"
-          ? []
-          : difficulty === "intermediate"
-            ? ["C"]
-            : ["C", "F"],
-    };
+  const graph = generateGraph(`${seed}:${mode}`, difficulty);
+  graph.seed = seed;
+  if (mode === "maze") {
+    const random = randomFromSeed(`${seed}:${difficulty}:maze-rules`);
+    const middle = shuffle(
+      graph.nodes
+        .map((n) => n.id)
+        .filter((id) => id !== graph.start && id !== graph.end),
+      random,
+    );
+    const count = { beginner: 0, intermediate: 1, advanced: 2 }[difficulty];
+    const blocked = middle.splice(0, count);
+    const checkpoint = middle[Math.floor(random() * middle.length)];
+    // A shuffled witness connects all accessible rooms before reaching the exit.
+    const witness = [graph.start, ...middle, graph.end];
+    const edges = graph.edges.map((e) => ({ ...e, weight: 1 }));
+    for (let i = 1; i < witness.length; i++) {
+      const a = witness[i - 1],
+        b = witness[i];
+      if (
+        !edges.some((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a))
+      )
+        edges.push({ id: `e${edges.length}`, a, b, weight: 1 });
+    }
+    return { ...graph, edges, blocked, checkpoint };
+  }
   if (mode !== "euler" && mode !== "hamilton") return graph;
   const random = randomFromSeed(`${seed}:${difficulty}:${mode}`);
   const ids = graph.nodes.map((n) => n.id);
@@ -62,14 +70,18 @@ export function generateChallenge(
   };
   if (mode === "hamilton") {
     const middle = shuffle(
-      ids.filter((id) => id !== "A" && id !== "G"),
+      ids.filter((id) => id !== graph.start && id !== graph.end),
       random,
     );
-    const witness = ["A", ...middle, "G"];
+    const witness = [graph.start, ...middle, graph.end];
     witness.slice(1).forEach((id, i) => add(witness[i], id));
     for (let i = 0; i < ids.length; i++)
       for (let j = i + 1; j < ids.length; j++)
-        if (random() < 0.17) add(ids[i], ids[j]);
+        if (
+          random() <
+          { beginner: 0.06, intermediate: 0.1, advanced: 0.16 }[difficulty]
+        )
+          add(ids[i], ids[j]);
     return {
       ...graph,
       edges: pairs.map(([a, b], i) => ({ id: `e${i}`, a, b, weight: 1 })),
@@ -84,7 +96,11 @@ export function generateChallenge(
   ];
   for (let i = 0; i < tour.length; i++)
     add(tour[i], tour[(i + 1) % tour.length]);
-  if (difficulty !== "beginner") {
+  for (
+    let cycle = 0;
+    cycle < { beginner: 1, intermediate: 2, advanced: 4 }[difficulty];
+    cycle++
+  ) {
     // Adding a triangle increases each involved degree by two, preserving parity.
     const candidates = shuffle(ids, random);
     let added = false;

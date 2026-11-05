@@ -5553,3 +5553,56 @@ main {
     display: none;
   }
 }
+
+/* Touch-friendly graph exploration without shrinking controls or labels. */
+.board-viewport {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #725597 #111522;
+}
+.board-viewport .graph-svg {
+  flex-shrink: 0;
+}
+.graph-board.is-expanded .graph-svg {
+  min-width: 740px;
+  min-height: 380px;
+}
+@media (max-width: 620px) {
+  .lobby-hero {
+    min-height: 350px;
+  }
+  .board-tools button {
+    min-width: 36px;
+    min-height: 40px;
+  }
+  .board-bottom {
+    row-gap: 12px;
+  }
+  .mission-card .button {
+    min-height: 46px;
+  }
+  .mission-card p {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .game-player {
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .form-label input,
+  .form-label select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 850px) and (orientation: landscape) {
+  .graph-svg {
+    min-height: 290px;
+  }
+  .game-header {
+    position: relative;
+  }
+}

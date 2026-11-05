@@ -45,6 +45,29 @@ test("Profile mutations require the same origin and JSON", () => {
     isSameOriginMutation(new Request("https://graph.test/api/profile")),
     false,
   );
+  assert.ok(
+    isSameOriginMutation(
+      new Request("http://localhost:3000/api/rooms", {
+        headers: {
+          host: "127.0.0.1:3000",
+          origin: "http://127.0.0.1:3000",
+          "content-type": "application/json",
+        },
+      }),
+    ),
+  );
+  assert.equal(
+    isSameOriginMutation(
+      new Request("http://localhost:3000/api/rooms", {
+        headers: {
+          host: "127.0.0.1:3000",
+          origin: "https://attacker.test",
+          "content-type": "application/json",
+        },
+      }),
+    ),
+    false,
+  );
 });
 test("Two different accounts can persist the same name and edit independently", () => {
   const db = new DatabaseSync(":memory:");

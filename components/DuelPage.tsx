@@ -178,9 +178,16 @@ export default function DuelPage({
       } catch (e) {
         if (!cancelled) setError((e as Error).message);
       }
-      if (!cancelled) timer = window.setTimeout(poll, 1000);
+      if (!cancelled)
+        timer = window.setTimeout(
+          poll,
+          document.hidden ? 10000 : room?.status === "waiting" ? 2000 : 1000,
+        );
     }
-    timer = window.setTimeout(poll, 1000);
+    timer = window.setTimeout(
+      poll,
+      document.hidden ? 10000 : room?.status === "waiting" ? 2000 : 1000,
+    );
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -394,7 +401,7 @@ export default function DuelPage({
               </small>
               <a href={signInPath} target="_top">
                 <LogIn size={13} />
-                Prefiro entrar com ChatGPT
+                Prefiro entrar com GitHub
               </a>
             </div>
           )}

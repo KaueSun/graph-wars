@@ -32,6 +32,7 @@ export default function GraphBoard({
 }: Props) {
   const [positions, setPositions] = useState<Vertex[]>(graph.nodes);
   const [zoom, setZoom] = useState(1);
+  const [expanded, setExpanded] = useState(false);
   const group = useRef<SVGGElement>(null);
   const drag = useRef<{
     id: string;
@@ -71,7 +72,9 @@ export default function GraphBoard({
     );
   }
   return (
-    <div className={`graph-board ${solved ? "is-solved" : ""}`}>
+    <div
+      className={`graph-board ${solved ? "is-solved" : ""} ${expanded ? "is-expanded" : ""}`}
+    >
       <div className="board-top">
         <span>
           <i className="live-dot" /> CAMPO DE BATALHA
@@ -80,215 +83,228 @@ export default function GraphBoard({
           {graph.nodes.length} vértices <b>·</b> {graph.edges.length} arestas
         </span>
       </div>
-      <svg
-        className="graph-svg"
-        viewBox="0 0 860 440"
-        aria-label={`Grafo interativo para ${MODES.find((m) => m.id === mode)?.title}`}
+      <div
+        className="board-viewport"
+        tabIndex={0}
+        aria-label="Campo de batalha, role para explorar quando ampliado"
       >
-        <defs>
-          <pattern
-            id="dots"
-            width="22"
-            height="22"
-            patternUnits="userSpaceOnUse"
-          >
-            <circle cx="1" cy="1" r="1" fill="#46506d" fillOpacity=".4" />
-          </pattern>
-          <filter id="nodeShadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow
-              dx="0"
-              dy="3"
-              stdDeviation="5"
-              floodColor="#8a5cf5"
-              floodOpacity=".4"
-            />
-          </filter>
-        </defs>
-        <rect width="860" height="440" fill="url(#dots)" />
-        <g
-          ref={group}
-          transform={`translate(${430 * (1 - zoom)} ${220 * (1 - zoom)}) scale(${zoom})`}
+        <svg
+          className="graph-svg"
+          viewBox="0 0 860 440"
+          aria-label={`Grafo interativo para ${MODES.find((m) => m.id === mode)?.title}`}
         >
-          {graph.edges.map((edge) => {
-            const a = node(edge.a),
-              b = node(edge.b);
-            const active = selectedIds.includes(edge.id);
-            const blocked =
-              mode === "maze" &&
-              (graph.blocked?.includes(edge.a) ||
-                graph.blocked?.includes(edge.b));
-            const conflict =
-              mode === "color" &&
-              colors[edge.a] !== undefined &&
-              colors[edge.a] === colors[edge.b];
-            const mx = (a.x + b.x) / 2,
-              my = (a.y + b.y) / 2;
-            return (
-              <g
-                key={edge.id}
-                className={`graph-edge ${active ? "selected" : ""} ${conflict ? "conflict" : ""} ${blocked ? "blocked" : ""}`}
-                tabIndex={mode === "color" ? -1 : 0}
-                role={mode === "color" ? undefined : "button"}
-                aria-label={`Aresta ${edge.a}–${edge.b}${hasWeights(mode) ? `, peso ${edge.weight}` : ""}${active ? ", selecionada" : ""}`}
-                aria-pressed={active}
-                onClick={() => !solved && onEdge(edge.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    if (!solved) onEdge(edge.id);
-                  }
-                }}
-              >
-                <line
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  className="edge-hit"
-                />
-                <line
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  className="edge-line"
-                />
-                {hasWeights(mode) && (
-                  <g>
-                    <rect
-                      x={mx - 13}
-                      y={my - 13}
-                      width="26"
-                      height="26"
-                      rx="8"
-                      className="weight-bg"
-                    />
-                    <text x={mx} y={my + 5} className="edge-weight">
-                      {edge.weight}
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
-          {positions.map((n) => {
-            const start = isRouteMode(mode) && n.id === graph.start,
-              end = isRouteMode(mode) && n.id === graph.end;
-            const blocked = mode === "maze" && graph.blocked?.includes(n.id);
-            const checkpoint = mode === "maze" && n.id === graph.checkpoint;
-            const active = isRouteMode(mode)
-              ? path.includes(n.id)
-              : mode === "tree"
-                ? graph.edges.some(
-                    (e) =>
-                      selected.includes(e.id) && (e.a === n.id || e.b === n.id),
-                  )
-                : colors[n.id] !== undefined;
-            const fill =
-              mode === "color" && colors[n.id] !== undefined
-                ? PALETTE[colors[n.id]]
-                : undefined;
-            return (
-              <g
-                key={n.id}
-                className={`graph-node ${active ? "active" : ""} ${start ? "start" : ""} ${end ? "end" : ""} ${blocked ? "blocked" : ""} ${isRouteMode(mode) && path.at(-1) === n.id ? "current-position" : ""}`}
-                style={{ "--node-color": fill } as React.CSSProperties}
-                role="button"
-                tabIndex={0}
-                aria-label={`Vértice ${n.id}${start ? ", início" : end ? ", destino" : ""}${blocked ? ", bloqueado" : ""}${checkpoint ? ", chave" : ""}${mode === "color" && colors[n.id] !== undefined ? `, cor ${colors[n.id] + 1}` : ""}`}
-                onPointerDown={(e) => {
-                  if (e.button !== 0) return;
-                  drag.current = {
-                    id: n.id,
-                    x: e.clientX,
-                    y: e.clientY,
-                    moved: false,
-                  };
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                }}
-                onPointerMove={move}
-                onPointerUp={() => {
-                  if (drag.current && !drag.current.moved && !solved)
-                    onNode(n.id);
-                  drag.current = null;
-                }}
-                onPointerCancel={() => {
-                  drag.current = null;
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    if (!solved) onNode(n.id);
-                  }
-                }}
-              >
-                <circle cx={n.x} cy={n.y} r="36" fill="transparent" />
-                <ellipse
-                  className="node-ground-shadow"
-                  cx={n.x}
-                  cy={n.y + 31}
-                  rx="34"
-                  ry="13"
-                />
-                <path
-                  className="node-plinth"
-                  d={`M${n.x - 28} ${n.y + 21}L${n.x} ${n.y + 5}L${n.x + 28} ${n.y + 21}V${n.y + 29}L${n.x} ${n.y + 45}L${n.x - 28} ${n.y + 29}Z`}
-                />
-                {(start || end) && (
-                  <circle cx={n.x} cy={n.y} r="36" className="node-halo" />
-                )}
-                <circle
-                  cx={n.x}
-                  cy={n.y}
-                  r="26"
-                  className="node-circle"
-                  filter="url(#nodeShadow)"
-                />
-                <text x={n.x} y={n.y + 6} className="node-letter">
-                  {n.id}
-                </text>
-                {checkpoint && (
-                  <>
-                    <circle
-                      cx={n.x + 20}
-                      cy={n.y - 20}
-                      r="10"
-                      fill={path.includes(n.id) ? "#c7f58a" : "#ffc86a"}
-                    />
-                    <text x={n.x} y={n.y + 48} className="node-caption">
-                      {path.includes(n.id) ? "COLETADA" : "CHAVE"}
-                    </text>
-                  </>
-                )}
-                {blocked && (
-                  <text x={n.x} y={n.y + 45} className="node-caption">
-                    BLOQUEADA
-                  </text>
-                )}
-                {mode === "maze" && path.at(-1) === n.id && (
-                  <circle
-                    cx={n.x - 20}
-                    cy={n.y - 20}
-                    r="8"
-                    fill="#e5b56a"
-                    stroke="white"
-                    strokeWidth="3"
+          <defs>
+            <pattern
+              id="dots"
+              width="22"
+              height="22"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="1" cy="1" r="1" fill="#46506d" fillOpacity=".4" />
+            </pattern>
+            <filter
+              id="nodeShadow"
+              x="-50%"
+              y="-50%"
+              width="200%"
+              height="200%"
+            >
+              <feDropShadow
+                dx="0"
+                dy="3"
+                stdDeviation="5"
+                floodColor="#8a5cf5"
+                floodOpacity=".4"
+              />
+            </filter>
+          </defs>
+          <rect width="860" height="440" fill="url(#dots)" />
+          <g
+            ref={group}
+            transform={`translate(${430 * (1 - zoom)} ${220 * (1 - zoom)}) scale(${zoom})`}
+          >
+            {graph.edges.map((edge) => {
+              const a = node(edge.a),
+                b = node(edge.b);
+              const active = selectedIds.includes(edge.id);
+              const blocked =
+                mode === "maze" &&
+                (graph.blocked?.includes(edge.a) ||
+                  graph.blocked?.includes(edge.b));
+              const conflict =
+                mode === "color" &&
+                colors[edge.a] !== undefined &&
+                colors[edge.a] === colors[edge.b];
+              const mx = (a.x + b.x) / 2,
+                my = (a.y + b.y) / 2;
+              return (
+                <g
+                  key={edge.id}
+                  className={`graph-edge ${active ? "selected" : ""} ${conflict ? "conflict" : ""} ${blocked ? "blocked" : ""}`}
+                  tabIndex={mode === "color" ? -1 : 0}
+                  role={mode === "color" ? undefined : "button"}
+                  aria-label={`Aresta ${edge.a}–${edge.b}${hasWeights(mode) ? `, peso ${edge.weight}` : ""}${active ? ", selecionada" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => !solved && onEdge(edge.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (!solved) onEdge(edge.id);
+                    }
+                  }}
+                >
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    className="edge-hit"
                   />
-                )}
-                {(start || end) && (
-                  <text x={n.x} y={n.y + 57} className="node-caption">
-                    {start && end
-                      ? "INÍCIO / FIM"
-                      : start
-                        ? "INÍCIO"
-                        : "DESTINO"}
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    className="edge-line"
+                  />
+                  {hasWeights(mode) && (
+                    <g>
+                      <rect
+                        x={mx - 13}
+                        y={my - 13}
+                        width="26"
+                        height="26"
+                        rx="8"
+                        className="weight-bg"
+                      />
+                      <text x={mx} y={my + 5} className="edge-weight">
+                        {edge.weight}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+            {positions.map((n) => {
+              const start = isRouteMode(mode) && n.id === graph.start,
+                end = isRouteMode(mode) && n.id === graph.end;
+              const blocked = mode === "maze" && graph.blocked?.includes(n.id);
+              const checkpoint = mode === "maze" && n.id === graph.checkpoint;
+              const active = isRouteMode(mode)
+                ? path.includes(n.id)
+                : mode === "tree"
+                  ? graph.edges.some(
+                      (e) =>
+                        selected.includes(e.id) &&
+                        (e.a === n.id || e.b === n.id),
+                    )
+                  : colors[n.id] !== undefined;
+              const fill =
+                mode === "color" && colors[n.id] !== undefined
+                  ? PALETTE[colors[n.id]]
+                  : undefined;
+              return (
+                <g
+                  key={n.id}
+                  className={`graph-node ${active ? "active" : ""} ${start ? "start" : ""} ${end ? "end" : ""} ${blocked ? "blocked" : ""} ${isRouteMode(mode) && path.at(-1) === n.id ? "current-position" : ""}`}
+                  style={{ "--node-color": fill } as React.CSSProperties}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Vértice ${n.id}${start ? ", início" : end ? ", destino" : ""}${blocked ? ", bloqueado" : ""}${checkpoint ? ", chave" : ""}${mode === "color" && colors[n.id] !== undefined ? `, cor ${colors[n.id] + 1}` : ""}`}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0) return;
+                    drag.current = {
+                      id: n.id,
+                      x: e.clientX,
+                      y: e.clientY,
+                      moved: false,
+                    };
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                  }}
+                  onPointerMove={move}
+                  onPointerUp={() => {
+                    if (drag.current && !drag.current.moved && !solved)
+                      onNode(n.id);
+                    drag.current = null;
+                  }}
+                  onPointerCancel={() => {
+                    drag.current = null;
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (!solved) onNode(n.id);
+                    }
+                  }}
+                >
+                  <circle cx={n.x} cy={n.y} r="36" fill="transparent" />
+                  <ellipse
+                    className="node-ground-shadow"
+                    cx={n.x}
+                    cy={n.y + 31}
+                    rx="34"
+                    ry="13"
+                  />
+                  <path
+                    className="node-plinth"
+                    d={`M${n.x - 28} ${n.y + 21}L${n.x} ${n.y + 5}L${n.x + 28} ${n.y + 21}V${n.y + 29}L${n.x} ${n.y + 45}L${n.x - 28} ${n.y + 29}Z`}
+                  />
+                  {(start || end) && (
+                    <circle cx={n.x} cy={n.y} r="36" className="node-halo" />
+                  )}
+                  <circle
+                    cx={n.x}
+                    cy={n.y}
+                    r="26"
+                    className="node-circle"
+                    filter="url(#nodeShadow)"
+                  />
+                  <text x={n.x} y={n.y + 6} className="node-letter">
+                    {n.id}
                   </text>
-                )}
-              </g>
-            );
-          })}
-        </g>
-      </svg>
+                  {checkpoint && (
+                    <>
+                      <circle
+                        cx={n.x + 20}
+                        cy={n.y - 20}
+                        r="10"
+                        fill={path.includes(n.id) ? "#c7f58a" : "#ffc86a"}
+                      />
+                      <text x={n.x} y={n.y + 48} className="node-caption">
+                        {path.includes(n.id) ? "COLETADA" : "CHAVE"}
+                      </text>
+                    </>
+                  )}
+                  {blocked && (
+                    <text x={n.x} y={n.y + 45} className="node-caption">
+                      BLOQUEADA
+                    </text>
+                  )}
+                  {mode === "maze" && path.at(-1) === n.id && (
+                    <circle
+                      cx={n.x - 20}
+                      cy={n.y - 20}
+                      r="8"
+                      fill="#e5b56a"
+                      stroke="white"
+                      strokeWidth="3"
+                    />
+                  )}
+                  {(start || end) && (
+                    <text x={n.x} y={n.y + 57} className="node-caption">
+                      {start && end
+                        ? "INÍCIO / FIM"
+                        : start
+                          ? "INÍCIO"
+                          : "DESTINO"}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+      </div>
       <div className="board-bottom">
         <div className="legend">
           <span>
@@ -305,6 +321,14 @@ export default function GraphBoard({
           </span>
         </div>
         <div className="board-tools">
+          <button
+            aria-label={expanded ? "Encolher campo" : "Ampliar campo"}
+            title={expanded ? "Encolher campo" : "Ampliar campo"}
+            aria-pressed={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <Maximize2 size={16} />
+          </button>
           <button
             title="Desfazer última ação"
             aria-label="Desfazer última ação"

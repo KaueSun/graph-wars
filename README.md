@@ -1,73 +1,58 @@
 # Graph Wars
 
-Jogo em português com seis modos solo, duelos por convite, convidados, login OAuth com ChatGPT e perfis com nomes repetidos permitidos.
+Jogo de Teoria dos Grafos em português: seis modos, duelos privados 1v1, convidados, perfis com nomes repetidos e ranking. Next.js, TypeScript, Tailwind, SVG, Auth.js e Turso/libSQL. Preparado para Vercel com servidor Node; não exige Cloudflare Workers nem D1.
 
-## Experiência de jogo
+## Publicar na Vercel
 
-Lobby com seleção de missões e dificuldade, cenário vetorial animado e acesso direto à arena. A partida coloca o grafo no centro, com vértices em plataformas, conexões neon, cronômetro e custo da jogada. O resultado mostra pontuação, conquistas e animação de vitória.
+1. Crie um banco [Turso](https://docs.turso.tech/sdk/ts/quickstart) e obtenha a URL e um token com permissão de escrita. Todas as instâncias do jogo precisam usar o mesmo banco remoto.
+2. Importe `KaueSun/graph-wars` na Vercel. O arquivo `vercel.json` configura instalação e build.
+3. Configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` nas variáveis de ambiente da Vercel, nos ambientes desejados. Não use SQLite em arquivo na Vercel: o armazenamento local não é compartilhado nem persistente entre funções.
+4. Em uma máquina de confiança, configure essas mesmas variáveis e execute `npm ci` e `npm run db:migrate`. As migrações são incrementais e transacionais; repetir o comando não apaga dados. Execute a migração antes da primeira publicação. O build não altera o banco.
+5. Publique. Para testar: dois navegadores ou dispositivos, **Duelo**, criar sala como convidado e compartilhar o convite. Abas normais no mesmo navegador compartilham a identidade; use janela anônima para o segundo jogador.
 
-O botão de som ativa efeitos sintetizados de seleção, início de partida, erro e vitória. A preferência fica neste navegador; o áudio começa desligado. Fontes e ilustrações são locais. A interface adapta a arena e os controles ao celular e respeita a preferência por movimento reduzido.
+O solo funciona sem banco. Convidados online, perfis e ranking exigem banco configurado e migrado. Uma implantação sem essas variáveis não oferece multiplayer operacional. Não há sincronização automática dos dados da instalação anterior no Sites; o banco Turso começa vazio. O endereço antigo permanece na versão anterior até uma migração/publicação própria.
 
-## Jogar
+### OAuth opcional
 
-A arena solo funciona sem login: escolha a missão e pressione **Jogar agora**. Para disputar, abra **Duelo**, escolha seu nome de convidado ou entre com ChatGPT, crie uma sala e compartilhe o convite. O adversário também pode jogar como convidado.
+O login gerenciado pelo Sites não acompanha o código fora daquela hospedagem. Nesta versão, Auth.js usa GitHub OAuth com sessão JWT assinada. Convidados continuam disponíveis sem configurar OAuth.
 
-- O mesmo grafo, dificuldade e objetivo são usados pelos dois jogadores.
-- Há uma contagem de três segundos após a entrada do segundo jogador.
-- O servidor valida soluções, mede o tempo e concede a vitória por uma atualização condicional atômica. Apenas um jogador vence, mesmo com envios simultâneos.
-- O placar é sincronizado a cada segundo por consultas HTTP. Esta versão hospedada não usa Socket.IO ou Supabase Realtime; utiliza o próprio servidor do Site e D1. Um transporte WebSocket/Socket.IO pode ser acrescentado sem alterar a validação autoritativa.
-- Convites têm oito caracteres e expiram em dez minutos. Sair da sala cancela partidas em andamento, sem conceder pontos.
-- Ranking semanal e temporada mensal somam somente vitórias de duelos verificadas pelo servidor. Histórico e XP solo continuam locais.
+- Crie uma [OAuth App GitHub](https://authjs.dev/guides/configuring-github).
+- Callback: `https://SEU-DOMINIO/api/auth/callback/github`.
+- Configure na Vercel: `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` e `AUTH_SECRET` (segredo aleatório, pelo menos 32 bytes, gerado por exemplo com `npx auth secret`).
+- Use um domínio estável para testes OAuth e registre o callback exato. Configure credenciais separadas para ambientes distintos quando necessário.
+- Sem essas variáveis, a tela de login explica que o acesso por conta ainda não foi configurado e oferece jogar como convidado.
 
-## Login, perfis e convidados
-
-- OAuth com ChatGPT é gerenciado pela hospedagem Sites. O aplicativo não coleta senhas nem implementa um segundo fluxo OAuth.
-- IDs estáveis do provedor identificam as contas. **`display_name` não tem restrição de unicidade**: pessoas diferentes podem usar o mesmo nome, inclusive no ranking.
-- Perfis autenticados ficam em D1 e acompanham a conta entre dispositivos. Só o dono pode editar seu perfil.
-- Convidados recebem uma identidade própria, sem cadastro, por cookie `HttpOnly`, `SameSite=Lax` e `Secure` em HTTPS. O banco armazena apenas o hash do token da sessão. Ela dura até trinta dias.
-- O nome do convidado pode ser alterado na aba Perfil e não precisa ser único.
-- Escritas validam origem e conteúdo JSON. Pessoas fora de uma sala não podem ler ou enviar soluções nela.
-- O perfil e o histórico local de contas OAuth são separados dos dados de convidados neste navegador.
-- O Site deve estar público para permitir convidados sem login. As rotas de perfil e sala continuam aplicando autorização individual.
-
-## Modos
-
-1. **Caminho mínimo:** Dijkstra, pesos positivos e rotas ótimas alternativas aceitas.
-2. **Árvore geradora mínima:** Kruskal/Union-Find, sem ciclos e com custo mínimo. Árvores ótimas alternativas são aceitas.
-3. **Coloração:** conflitos visuais e mínimo de cores verificado por DSATUR com retrocesso exato.
-4. **Labirinto:** colete a chave, evite salas bloqueadas e alcance a saída no menor número de passos. BFS valida o percurso e há uma demonstração comparativa de BFS/DFS.
-5. **Percurso euleriano:** caminhos e circuitos, percorrendo todas as arestas uma vez. O gerador preserva as condições de paridade; a solução de referência usa Hierholzer.
-6. **Desafio hamiltoniano:** visite todos os vértices uma vez, com origem e destino definidos. A geração garante uma solução e a busca de referência usa retrocesso em grafos pequenos.
-
-Todos os modos usam SVG com arraste, zoom, teclado e toque. Os desafios diários usam sementes reproduzíveis e data em `America/Sao_Paulo`. O circuito solo mantém três rodadas: caminho mínimo, árvore mínima e coloração.
-
-## Pontos
-
-Base de 1.000, bônus de dificuldade de 0/250/500 e até 300 de velocidade (menos 2 por segundo). Dicas solo custam 100; cada validação incorreta custa 50. Mínimo de 100. No duelo não há dicas; tempo e pontuação enviados pelo cliente são ignorados.
+Não coloque tokens em variáveis `NEXT_PUBLIC_*`, commits ou mensagens. Use `.env.example` como referência.
 
 ## Executar localmente
 
-Requer Node.js 22.13 ou superior, npm e Git. O projeto usa TypeScript, React, Tailwind CSS e as convenções do Next.js App Router, executadas por Vinext para hospedagem em Cloudflare Workers.
+Node.js 22.13+ e npm. Copie `.env.example` para `.env.local`. Para um banco local de testes, configure `TURSO_DATABASE_URL=file:./work/local.db`, deixe o token vazio e crie a pasta `work`. Esse banco fica ignorado pelo Git.
 
 ```sh
 npm ci
-npm run build
+npm run db:migrate
+npm run dev
 ```
 
-Aplique **uma única vez e na ordem** as migrações ainda não aplicadas ao banco local:
+Abra `http://localhost:3000`. Para verificar a versão de produção: `npm run build` e `npm start`.
 
-```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_tearful_barracuda.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_free_eternity.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_nappy_the_call.sql
-npm run dev -- --host 127.0.0.1
-```
+## Desafios e dificuldade
 
-O endereço local é `http://127.0.0.1:5173/`. Somente no desenvolvimento, o botão ChatGPT usa a identidade de teste `Seedy`. Essa simulação não é incluída na publicação; a hospedagem gerencia o OAuth real.
+- Iniciante: 6–8 vértices, poucas ligações adicionais, pesos 1–9.
+- Intermediário: 9–11 vértices, mais alternativas, pesos 1–16.
+- Avançado: 12–14 vértices, redes mais densas, pesos 1–25.
 
-Para testar dois convidados no mesmo computador, use `127.0.0.1` em uma sessão e `localhost` na outra, ou use perfis de navegador distintos. Abas normais no mesmo domínio compartilham a identidade por cookie.
+Cada modo deriva sua própria sequência pseudoaleatória da semente. Há árvores de base aleatórias, três famílias de disposição com variação de posições, objetivos variáveis e diferentes quantidades de conexões. O labirinto sorteia chave e salas bloqueadas com percurso acessível garantido. Euler preserva a paridade dos graus e varia circuitos/caminhos; Hamilton inclui um percurso testemunha para garantir solução. Dificuldade aumenta também ciclos e alternativas.
 
-## Verificar
+Solo normal usa novas sementes por rodada; diários usam data de São Paulo e duelos compartilham a semente do servidor. Aleatoriedade não substitui validação: Dijkstra, Kruskal, coloração exata DSATUR, BFS, Hierholzer e busca hamiltoniana verificam as soluções. As regras do gerador são versão 3; sementes de versões anteriores podem gerar desafios diferentes.
+
+## Interface e desempenho
+
+Lobby de missões, grafo arrastável com teclado/toque, zoom, campo ampliável com rolagem, indicadores de custo e cronômetro. Telas secundárias carregam sob demanda. As salas consultam o servidor a cada segundo durante a partida, a cada dois segundos na espera e a cada dez segundos com a aba oculta. Não há dependência de WebSocket persistente em funções Vercel.
+
+Fontes e ilustrações são locais; efeitos sonoros opcionais começam desligados; animações respeitam movimento reduzido. Histórico e XP solo ficam no navegador. O ranking e as vitórias de duelos são persistidos pelo servidor. Nomes iguais são permitidos; identidade e autorização usam IDs, nunca o nome.
+
+## Verificações
 
 ```sh
 npm test
@@ -75,27 +60,8 @@ npm run typecheck
 npm run build
 ```
 
-O teste de integração usa o servidor local em execução. No PowerShell:
+Para incluir a integração, mantenha o servidor local com banco migrado em execução e defina `GRAPH_WARS_TEST_URL=http://127.0.0.1:3000` antes de `npm test`. Nunca rode esse teste contra o banco de produção: ele cria convidados e partidas.
 
-```powershell
-$env:GRAPH_WARS_TEST_URL='http://127.0.0.1:5173'
-npm test
-```
+Os testes cobrem algoritmos independentes, 1.800 amostras de variedade em todos os modos/níveis, 900 desafios de percursos, IDs distintos com nomes iguais, proteção de origem, autorização das salas, pontuação do servidor e um único vencedor em envios simultâneos.
 
-Os testes cobrem referências independentes em 150 grafos dos modos originais, solubilidade de 900 desafios dos novos modos, nomes duplicados, autorização, proteção de origem, sessões de convidados, envios simultâneos, ranking e pontuação calculada pelo servidor.
-
-## Organização
-
-- `lib/graph.ts` e `lib/challenges.ts`: núcleo matemático e geradores.
-- `lib/profile.ts`: validação de nomes e proteção de origem.
-- `lib/duel.ts`: formato de soluções e avaliação autoritativa.
-- `lib/server/`: sessões de convidados, salas e operações atômicas.
-- `app/api/`: perfis, convidados, salas e ranking.
-- `db/schema.ts` e `drizzle/`: esquema e migrações incrementais D1.
-- `components/`: arena, perfil, duelos, exploração BFS/DFS e SVG.
-
-## Publicação e próximos incrementos
-
-Esta versão precisa de servidor Worker e banco D1; não é mais uma exportação estática. O fluxo Sites provisiona o banco e aplica as migrações ao publicar. Credenciais e sessões locais não fazem parte do código-fonte.
-
-Torneios online com várias rodadas, matchmaking público, recompensas de temporada e sincronização do histórico solo entre dispositivos permanecem como próximos incrementos. Hoje são oferecidos duelos privados de uma rodada e ranking persistente de duelos.
+Torneios online com várias rodadas, matchmaking e sincronização do histórico solo entre dispositivos continuam como próximos incrementos. Hoje o multiplayer oferece salas privadas de uma rodada.

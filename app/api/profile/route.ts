@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { getAccountUser } from "@/lib/server/auth";
 import { getDb } from "@/db";
 import { profiles } from "@/db/schema";
 import { isSameOriginMutation, validateDisplayName } from "@/lib/profile";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
 
 export async function GET(request: Request) {
-  const user = await getChatGPTUser();
+  const user = await getAccountUser();
   if (!user) {
     try {
       return Response.json(
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
       .limit(1);
     if (!profile) throw new Error("Profile unavailable");
     return Response.json(
-      { account: { ...profile, email: user.email, provider: "ChatGPT" } },
+      { account: { ...profile, email: user.email, provider: "GitHub" } },
       { headers },
     );
   } catch {
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const user = await getChatGPTUser();
+  const user = await getAccountUser();
   if (!user)
     return Response.json(
       { error: "Entre na sua conta para editar o perfil." },
@@ -103,7 +103,7 @@ export async function PUT(request: Request) {
       })
       .returning();
     return Response.json(
-      { account: { ...profile, email: user.email, provider: "ChatGPT" } },
+      { account: { ...profile, email: user.email, provider: "GitHub" } },
       { headers },
     );
   } catch {

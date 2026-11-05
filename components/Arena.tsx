@@ -37,12 +37,13 @@ import GameHeader from "./GameHeader";
 import GameLobby from "./GameLobby";
 import GameHUD from "./GameHUD";
 import { useGameSound } from "./useGameSound";
-import ProfilePage from "./ProfilePage";
+import dynamic from "next/dynamic";
+const ProfilePage = dynamic(() => import("./ProfilePage"));
 import { useAccount } from "./useAccount";
-import LearnPage from "./LearnPage";
+const LearnPage = dynamic(() => import("./LearnPage"));
 import SearchExplorer from "./SearchExplorer";
-import DuelPage from "./DuelPage";
-import OnlineRanking from "./OnlineRanking";
+const DuelPage = dynamic(() => import("./DuelPage"));
+const OnlineRanking = dynamic(() => import("./OnlineRanking"));
 import { MODES } from "./modes";
 import {
   generateChallenge,
@@ -213,7 +214,7 @@ export default function Arena({
     if (!running || solved) return;
     const tick = () =>
       setElapsed(Math.floor((Date.now() - started.current) / 1000));
-    const id = window.setInterval(tick, 250);
+    const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, [running, solved]);
   useEffect(() => {
