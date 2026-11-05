@@ -2,7 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createClient } from "@libsql/client";
 import { generateChallenge } from "../lib/challenges";
-import { chromaticSolution, shortestPath } from "../lib/graph";
+import {
+  chromaticSolution,
+  shortestPath,
+  neighbors,
+  pathCost,
+} from "../lib/graph";
 import type { RoomState } from "../lib/duel";
 const base = process.env.GRAPH_WARS_TEST_URL;
 const dbUrl = process.env.GRAPH_WARS_TEST_DATABASE_URL;
@@ -580,6 +585,136 @@ test(
       args: [`round-${finalRound.roundId}`],
     });
     assert.equal(awards.rows[0].n, finalRound.winnerId ? 1 : 0);
+    // A slower, cheaper route must beat an earlier expensive submission.
+    let fixtureSeed = "",
+      expensive: string[] = [];
+    for (let i = 0; i < 100 && !expensive.length; i++) {
+      const seed = `competitive-${i}`,
+        graph = generateChallenge(seed, "beginner", "path"),
+        optimum = shortestPath(graph).cost,
+        path = [graph.start];
+      function visit(): boolean {
+        if (path.at(-1) === graph.end) {
+          if (pathCost(graph, path) > optimum) {
+            expensive = [...path];
+            return true;
+          }
+          return false;
+        }
+        for (const next of neighbors(graph, path.at(-1)!)) {
+          if (path.includes(next.id)) continue;
+          path.push(next.id);
+          if (visit()) return true;
+          path.pop();
+        }
+        return false;
+      }
+      if (visit()) fixtureSeed = seed;
+    }
+    assert.ok(expensive.length);
+    let competitive = (
+      await request(
+        route,
+        "PATCH",
+        { action: "start", roundNumber: 5 },
+        b.cookie,
+      )
+    ).data.room as RoomState;
+    await db.execute({
+      sql: "UPDATE lobby_rounds SET seed=? WHERE id=?",
+      args: [fixtureSeed, competitive.roundId],
+    });
+    competitive = (await request(route, "GET", undefined, b.cookie)).data.room;
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.max(0, competitive.startsAt! - Date.now() + 40)),
+    );
+    const submitted = await request(
+      route,
+      "PUT",
+      {
+        roundId: competitive.roundId,
+        path: expensive,
+        selected: [],
+        colors: {},
+        routeCost: 0,
+        score: 9999999,
+      },
+      outsider.cookie,
+    );
+    assert.equal(submitted.status, 200);
+    assert.equal(submitted.data.valid, true);
+    assert.equal(submitted.data.room.status, "playing");
+    assert.equal(submitted.data.room.winnerId, null);
+    assert.equal(submitted.data.room.mistakes, 0);
+    const reference = generateChallenge(fixtureSeed, "beginner", "path"),
+      best = shortestPath(reference);
+    assert.equal(
+      submitted.data.room.entries.find((e: any) => e.playerId === outsider.id)
+        .routeCost,
+      pathCost(reference, expensive),
+    );
+    const hidden = (await request(route, "GET", undefined, b.cookie)).data.room;
+    assert.equal(
+      hidden.entries.find((e: any) => e.playerId === outsider.id).routeCost,
+      null,
+    );
+    const cheaper = await request(
+      route,
+      "PUT",
+      {
+        roundId: competitive.roundId,
+        path: best.path,
+        selected: [],
+        colors: {},
+      },
+      b.cookie,
+    );
+    assert.equal(cheaper.data.room.status, "finished");
+    assert.equal(cheaper.data.room.winnerId, b.id);
+    const winner = cheaper.data.room.entries.find(
+        (e: any) => e.playerId === b.id,
+      ),
+      other = cheaper.data.room.entries.find(
+        (e: any) => e.playerId === outsider.id,
+      );
+    assert.equal(winner.routeCost, best.cost);
+    assert.equal(winner.score, 1300);
+    assert.ok(winner.score > other.score);
+    assert.ok(winner.elapsedMs >= other.elapsedMs);
+    // Unfinished rounds from the previous deployment only accepted optimal paths.
+    const transition = (
+      await request(
+        route,
+        "PATCH",
+        { action: "start", roundNumber: 6 },
+        b.cookie,
+      )
+    ).data.room as RoomState;
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.max(0, transition.startsAt! - Date.now() + 40)),
+    );
+    await db.execute({
+      sql: "UPDATE lobby_entries SET status='solved',score=1200,elapsed_ms=0,finished_at=?,route_cost=NULL WHERE round_id=? AND player_id=?",
+      args: [transition.startsAt, transition.roundId, outsider.id],
+    });
+    const tg = generateChallenge(
+        transition.seed,
+        transition.difficulty,
+        "path",
+      ),
+      tp = shortestPath(tg);
+    const normalized = await request(
+      route,
+      "PUT",
+      { roundId: transition.roundId, path: tp.path, selected: [], colors: {} },
+      b.cookie,
+    );
+    assert.equal(normalized.data.room.winnerId, outsider.id);
+    assert.ok(
+      normalized.data.room.entries.every(
+        (e: any) => e.routeCost === tp.cost && e.score === 1300,
+      ),
+    );
     // TTL filtering and cap are server-side, not just client rendering.
     await db.execute({
       sql: "UPDATE lobby_messages SET expires_at=? WHERE room_code=?",

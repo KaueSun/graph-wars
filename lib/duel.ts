@@ -1,4 +1,10 @@
-import { calculateScore, type Difficulty, type Mode } from "./graph";
+import {
+  calculateScore,
+  pathCost,
+  validatePath,
+  type Difficulty,
+  type Mode,
+} from "./graph";
 import { generateChallenge, validateSolution } from "./challenges";
 
 export const MODE_IDS: Mode[] = [
@@ -89,19 +95,33 @@ export function evaluateDuel(
   mistakes: number,
 ) {
   const graph = generateChallenge(seed, difficulty, mode);
-  const validation = validateSolution(
-    graph,
-    mode,
-    solution.path,
-    solution.selected,
-    solution.colors,
-  );
+  const validation =
+    mode === "path"
+      ? validatePath(graph, solution.path, false)
+      : validateSolution(
+          graph,
+          mode,
+          solution.path,
+          solution.selected,
+          solution.colors,
+        );
   const seconds = Math.max(0, Math.floor((now - startsAt) / 1000));
+  const routeCost =
+    mode === "path" && validation.valid ? pathCost(graph, solution.path) : null;
   return {
     ...validation,
     score: validation.valid
-      ? calculateScore(seconds, 0, mistakes, difficulty)
+      ? routeCost !== null
+        ? Math.max(
+            1,
+            Math.round(
+              (calculateScore(0, 0, 0, difficulty) * validation.optimum) /
+                routeCost,
+            ),
+          )
+        : calculateScore(seconds, 0, mistakes, difficulty)
       : 0,
     seconds,
+    routeCost,
   };
 }

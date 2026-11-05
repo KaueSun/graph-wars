@@ -1,0 +1,1 @@
+ALTER TABLE `lobby_entries` ADD `route_cost` integer;

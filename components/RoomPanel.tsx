@@ -12,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import type { RoomState } from "@/lib/duel";
-import type { RoomSettings } from "@/lib/room-rules";
+import { compareEntries, type RoomSettings } from "@/lib/room-rules";
 import { MODES } from "./modes";
 type Props = {
   room: RoomState;
@@ -94,25 +94,38 @@ export default function RoomPanel({
                 : "Rodada encerrada sem vencedor."}
           </h2>
           <p>
-            Todos concluíram ou o prazo terminou. Maior pontuação vence; menor
-            tempo desempata. Igualdade completa resulta em empate.
+            Todos concluíram ou o prazo terminou.{" "}
+            {room.mode === "path"
+              ? "Menor custo vence; o tempo só desempata custos iguais. Os pontos refletem a eficiência da rota."
+              : "Maior pontuação vence; menor tempo desempata."}{" "}
+            Igualdade completa resulta em empate.
           </p>
           <ol>
-            {room.entries.map((entry) => (
-              <li key={entry.playerId}>
-                <span>
-                  {entry.displayName}
-                  {entry.playerId === room.ownId ? " (você)" : ""}
-                </span>
-                <b>{entry.score} pts</b>
-                <small>
-                  {labels[entry.status]}
-                  {entry.elapsedMs !== null
-                    ? ` · ${time(entry.elapsedMs)} · ${entry.elapsedMs} ms`
-                    : ""}
-                </small>
-              </li>
-            ))}
+            {[...room.entries]
+              .sort(
+                (a, b) =>
+                  Number(b.status === "solved") -
+                    Number(a.status === "solved") ||
+                  compareEntries(a, b, room.mode),
+              )
+              .map((entry) => (
+                <li key={entry.playerId}>
+                  <span>
+                    {entry.displayName}
+                    {entry.playerId === room.ownId ? " (você)" : ""}
+                  </span>
+                  <b>{entry.score} pts</b>
+                  <small>
+                    {labels[entry.status]}
+                    {entry.routeCost != null
+                      ? ` · Custo ${entry.routeCost}`
+                      : ""}
+                    {entry.elapsedMs !== null
+                      ? ` · ${time(entry.elapsedMs)} · ${entry.elapsedMs} ms`
+                      : ""}
+                  </small>
+                </li>
+              ))}
           </ol>
           <p>
             Você continua nesta sala.{" "}

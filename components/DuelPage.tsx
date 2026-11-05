@@ -480,8 +480,8 @@ export default function DuelPage({
           </h2>
           <p>
             Todos jogam o mesmo grafo. O resultado é comparado após todos
-            terminarem ou o tempo acabar. Maior pontuação vence; o tempo
-            desempata.
+            encerrarem ou o tempo acabar. No caminho mínimo, vence a rota de
+            menor custo; nos demais modos, a pontuação decide.
           </p>
           <div className="duel-benefits">
             <span>
@@ -723,7 +723,9 @@ export default function DuelPage({
           {own && own.status !== "pending" && (
             <p className="feedback success" role="status">
               {own.status === "solved"
-                ? "Solução correta registrada."
+                ? room.mode === "path"
+                  ? "Trajeto registrado."
+                  : "Solução correta registrada."
                 : "Sua participação foi encerrada."}{" "}
               Aguarde os demais ou o fim do tempo. O vencedor ainda não foi
               decidido.
@@ -778,7 +780,11 @@ export default function DuelPage({
                   </span>
                 ))}
               </h3>
-              <p className="mission-description">{copy.description}</p>
+              <p className="mission-description">
+                {room.mode === "path"
+                  ? "Qualquer trajeto válido até o destino é aceito. Menor custo vence; o tempo só desempata custos iguais. Ao enviar, sua rota fica definitiva."
+                  : copy.description}
+              </p>
               <div className="metrics">
                 <div>
                   <span>

@@ -29,6 +29,13 @@
       "when": 1793914986858,
       "tag": "0003_persistent_lobbies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1793916058896,
+      "tag": "0004_competitive_path_cost",
+      "breakpoints": true
     }
   ]
 }

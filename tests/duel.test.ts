@@ -19,7 +19,7 @@ test("Duel solutions are bounded, typed and reject malformed payloads", () => {
   ])
     assert.throws(() => parseSolution(body));
 });
-test("Duel scoring uses reference graph and server-controlled elapsed time", () => {
+test("Multiplayer path score depends on route efficiency rather than time or failed attempts", () => {
   const seed = "authority";
   const graph = generateChallenge(seed, "beginner", "path");
   const path = shortestPath(graph).path;
@@ -33,7 +33,7 @@ test("Duel scoring uses reference graph and server-controlled elapsed time", () 
       11000,
       0,
     ).score,
-    1280,
+    1300,
   );
   assert.equal(
     evaluateDuel(
@@ -45,7 +45,7 @@ test("Duel scoring uses reference graph and server-controlled elapsed time", () 
       11000,
       1,
     ).score,
-    1230,
+    1300,
   );
   assert.equal(
     evaluateDuel(

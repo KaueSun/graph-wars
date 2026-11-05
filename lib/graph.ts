@@ -271,7 +271,11 @@ export function pathCost(graph: Graph, path: string[]) {
       0,
     );
 }
-export function validatePath(graph: Graph, path: string[]): Validation {
+export function validatePath(
+  graph: Graph,
+  path: string[],
+  requireOptimal = true,
+): Validation {
   const optimum = shortestPath(graph).cost;
   const fail = (message: string) => ({ valid: false, message, optimum });
   if (path[0] !== graph.start || path.at(-1) !== graph.end)
@@ -283,13 +287,15 @@ export function validatePath(graph: Graph, path: string[]): Validation {
   const cost = pathCost(graph, path);
   if (!Number.isFinite(cost))
     return fail("O caminho contém uma ligação que não existe.");
-  if (cost !== optimum)
+  if (requireOptimal && cost !== optimum)
     return fail(
       `Seu caminho custa ${cost}. Existe uma rota de menor custo. Tente outra combinação!`,
     );
   return {
     valid: true,
-    message: "Você encontrou o caminho de menor custo!",
+    message: requireOptimal
+      ? "Você encontrou o caminho de menor custo!"
+      : "Trajeto válido registrado.",
     optimum,
   };
 }

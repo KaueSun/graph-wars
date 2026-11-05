@@ -122,6 +122,7 @@ export const lobbyEntries = sqliteTable(
     status: text("status").notNull().default("pending"),
     score: integer("score").notNull().default(0),
     elapsedMs: integer("elapsed_ms"),
+    routeCost: integer("route_cost"),
     finishedAt: integer("finished_at"),
     mistakes: integer("mistakes").notNull().default(0),
     lastSubmit: integer("last_submit").notNull().default(0),

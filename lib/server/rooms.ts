@@ -9,7 +9,13 @@ import {
 } from "@/lib/room-rules";
 import { isSameOriginMutation } from "@/lib/profile";
 import { getPlayer } from "./session";
-import type { Mode, Difficulty } from "@/lib/graph";
+import {
+  calculateScore,
+  shortestPath,
+  type Mode,
+  type Difficulty,
+} from "@/lib/graph";
+import { generateChallenge } from "@/lib/challenges";
 type Player = { id: string; displayName: string };
 type Lobby = {
   code: string;
@@ -42,6 +48,7 @@ type Entry = {
   status: RoundEntry["status"];
   score: number;
   elapsed_ms: number | null;
+  route_cost: number | null;
   finished_at: number | null;
   mistakes: number;
   last_submit: number;
@@ -150,6 +157,7 @@ const asEntry = (e: Entry): RoundEntry => ({
   status: e.status,
   score: e.score,
   elapsedMs: e.elapsed_ms,
+  routeCost: e.route_cost,
   finishedAt: e.finished_at,
   mistakes: e.mistakes,
 });
@@ -173,7 +181,27 @@ async function settle(tx: Transaction, room: Lobby) {
     [round.id],
   );
   if (entries.some((e) => e.status === "pending")) return;
-  const winner = decideWinner(entries.map(asEntry));
+  // Routes accepted by older versions were necessarily optimal; normalize only
+  // unfinished rounds that straddle the scoring update, preserving past results.
+  if (
+    round.mode === "path" &&
+    entries.some((e) => e.status === "solved" && e.route_cost == null)
+  ) {
+    const optimum = shortestPath(
+      generateChallenge(round.seed, round.difficulty, "path"),
+    ).cost;
+    for (const entry of entries.filter(
+      (e) => e.status === "solved" && e.route_cost == null,
+    )) {
+      entry.route_cost = optimum;
+      entry.score = calculateScore(0, 0, 0, round.difficulty);
+      await tx.execute({
+        sql: "UPDATE lobby_entries SET route_cost=?,score=? WHERE round_id=? AND player_id=?",
+        args: [entry.route_cost, entry.score, round.id, entry.player_id],
+      });
+    }
+  }
+  const winner = decideWinner(entries.map(asEntry), round.mode);
   await tx.execute({
     sql: "UPDATE lobby_rounds SET status='finished',finished_at=?,winner_id=?,winner_score=? WHERE id=? AND status='playing'",
     args: [now, winner?.playerId ?? null, winner?.score ?? null, round.id],
@@ -280,7 +308,14 @@ async function view(
     entries: entries.map((e) => {
       const item = asEntry(e);
       return !finished && item.playerId !== player.id
-        ? { ...item, score: 0, elapsedMs: null, finishedAt: null, mistakes: 0 }
+        ? {
+            ...item,
+            score: 0,
+            routeCost: null,
+            elapsedMs: null,
+            finishedAt: null,
+            mistakes: 0,
+          }
         : item;
     }),
     messages: messages.map((m) => ({
@@ -616,7 +651,7 @@ export async function submitRoom(
         entry.mistakes,
       );
       await tx.execute({
-        sql: "UPDATE lobby_entries SET status=?,score=?,elapsed_ms=?,finished_at=?,mistakes=?,last_submit=? WHERE round_id=? AND player_id=?",
+        sql: "UPDATE lobby_entries SET status=?,score=?,elapsed_ms=?,finished_at=?,mistakes=?,last_submit=?,route_cost=? WHERE round_id=? AND player_id=?",
         args: [
           checked.valid ? "solved" : "pending",
           checked.valid ? checked.score : 0,
@@ -624,6 +659,7 @@ export async function submitRoom(
           checked.valid ? now : null,
           entry.mistakes + (checked.valid ? 0 : 1),
           now,
+          checked.routeCost,
           round.id,
           player.id,
         ],
@@ -631,7 +667,9 @@ export async function submitRoom(
       result = {
         valid: checked.valid,
         message: checked.valid
-          ? "Solução correta registrada. Aguarde os demais jogadores."
+          ? round.mode === "path"
+            ? "Trajeto registrado. Aguarde o resultado dos demais jogadores."
+            : "Solução correta registrada. Aguarde os demais jogadores."
           : checked.message,
       };
     }

@@ -14,6 +14,7 @@ export type RoundEntry = {
   elapsedMs: number | null;
   finishedAt: number | null;
   mistakes: number;
+  routeCost?: number | null;
 };
 export function parseSettings(input: Record<string, unknown>): RoomSettings {
   if (
@@ -44,22 +45,27 @@ export function parseSettings(input: Record<string, unknown>): RoomSettings {
     roundSeconds: Number(roundSeconds),
   };
 }
-export function decideWinner(entries: RoundEntry[]): RoundEntry | null {
+export function compareEntries(a: RoundEntry, b: RoundEntry, mode?: Mode) {
+  if (mode === "path" && a.routeCost != null && b.routeCost != null)
+    return (
+      a.routeCost - b.routeCost ||
+      (a.elapsedMs ?? Infinity) - (b.elapsedMs ?? Infinity)
+    );
+  return (
+    b.score - a.score || (a.elapsedMs ?? Infinity) - (b.elapsedMs ?? Infinity)
+  );
+}
+export function decideWinner(
+  entries: RoundEntry[],
+  mode?: Mode,
+): RoundEntry | null {
   if (!entries.length || entries.some((e) => e.status === "pending"))
     return null;
   const solved = entries
     .filter((e) => e.status === "solved")
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        (a.elapsedMs ?? Infinity) - (b.elapsedMs ?? Infinity),
-    );
+    .sort((a, b) => compareEntries(a, b, mode));
   if (!solved.length) return null;
-  if (
-    solved[1] &&
-    solved[0].score === solved[1].score &&
-    solved[0].elapsedMs === solved[1].elapsedMs
-  )
+  if (solved[1] && compareEntries(solved[0], solved[1], mode) === 0)
     return null;
   return solved[0];
 }
