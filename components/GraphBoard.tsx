@@ -74,7 +74,7 @@ export default function GraphBoard({
     <div className={`graph-board ${solved ? "is-solved" : ""}`}>
       <div className="board-top">
         <span>
-          <i className="live-dot" /> GRAFO INTERATIVO
+          <i className="live-dot" /> CAMPO DE BATALHA
         </span>
         <span>
           {graph.nodes.length} vértices <b>·</b> {graph.edges.length} arestas
@@ -92,15 +92,15 @@ export default function GraphBoard({
             height="22"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="1" cy="1" r="1" fill="#d7d9e1" />
+            <circle cx="1" cy="1" r="1" fill="#46506d" fillOpacity=".4" />
           </pattern>
           <filter id="nodeShadow" x="-50%" y="-50%" width="200%" height="200%">
             <feDropShadow
               dx="0"
               dy="3"
               stdDeviation="5"
-              floodColor="#29223d"
-              floodOpacity=".09"
+              floodColor="#8a5cf5"
+              floodOpacity=".4"
             />
           </filter>
         </defs>
@@ -223,6 +223,17 @@ export default function GraphBoard({
                 }}
               >
                 <circle cx={n.x} cy={n.y} r="36" fill="transparent" />
+                <ellipse
+                  className="node-ground-shadow"
+                  cx={n.x}
+                  cy={n.y + 31}
+                  rx="34"
+                  ry="13"
+                />
+                <path
+                  className="node-plinth"
+                  d={`M${n.x - 28} ${n.y + 21}L${n.x} ${n.y + 5}L${n.x + 28} ${n.y + 21}V${n.y + 29}L${n.x} ${n.y + 45}L${n.x - 28} ${n.y + 29}Z`}
+                />
                 {(start || end) && (
                   <circle cx={n.x} cy={n.y} r="36" className="node-halo" />
                 )}
@@ -242,7 +253,7 @@ export default function GraphBoard({
                       cx={n.x + 20}
                       cy={n.y - 20}
                       r="10"
-                      fill={path.includes(n.id) ? "#88b59f" : "#e2b86f"}
+                      fill={path.includes(n.id) ? "#c7f58a" : "#ffc86a"}
                     />
                     <text x={n.x} y={n.y + 48} className="node-caption">
                       {path.includes(n.id) ? "COLETADA" : "CHAVE"}

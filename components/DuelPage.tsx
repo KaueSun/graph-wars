@@ -31,6 +31,7 @@ import {
 import type { RoomState } from "@/lib/duel";
 import GraphBoard, { PALETTE } from "./GraphBoard";
 import { MODES } from "./modes";
+import type { GameSound } from "./useGameSound";
 
 type Props = {
   account: AccountProfile | null;
@@ -38,6 +39,7 @@ type Props = {
   loading: boolean;
   startGuest: (name?: string) => Promise<GuestProfile>;
   signInPath: string;
+  onSound?: (sound: GameSound) => void;
 };
 type RoomPayload = {
   room: RoomState;
@@ -84,6 +86,7 @@ export default function DuelPage({
   loading,
   startGuest,
   signInPath,
+  onSound,
 }: Props) {
   const [room, setRoom] = useState<RoomState | null>(null);
   const [mode, setMode] = useState("path");
@@ -203,6 +206,7 @@ export default function DuelPage({
       setColors({});
       setColorHistory([]);
       receive(data.room);
+      onSound?.("start");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -272,6 +276,7 @@ export default function DuelPage({
       setStatus("Cada aresta só pode ser percorrida uma vez.");
       return;
     }
+    onSound?.("select");
     setPath((old) => [...old, id]);
   }
   function onEdge(id: string) {
@@ -318,6 +323,7 @@ export default function DuelPage({
       });
       receive(data.room);
       setStatus(data.message || "");
+      onSound?.(data.won ? "win" : data.valid ? "select" : "error");
     } catch (e) {
       setError((e as Error).message);
     } finally {

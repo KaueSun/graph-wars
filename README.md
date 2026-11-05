@@ -1,10 +1,16 @@
-# Graph Wars · etapa 2
+# Graph Wars
 
 Jogo em português com seis modos solo, duelos por convite, convidados, login OAuth com ChatGPT e perfis com nomes repetidos permitidos.
 
+## Experiência de jogo
+
+Lobby com seleção de missões e dificuldade, cenário vetorial animado e acesso direto à arena. A partida coloca o grafo no centro, com vértices em plataformas, conexões neon, cronômetro e custo da jogada. O resultado mostra pontuação, conquistas e animação de vitória.
+
+O botão de som ativa efeitos sintetizados de seleção, início de partida, erro e vitória. A preferência fica neste navegador; o áudio começa desligado. Fontes e ilustrações são locais. A interface adapta a arena e os controles ao celular e respeita a preferência por movimento reduzido.
+
 ## Jogar
 
-A arena solo funciona sem login. Para disputar, abra **Duelo 1v1**, escolha seu nome de convidado ou entre com ChatGPT, crie uma sala e compartilhe o convite. O adversário também pode jogar como convidado.
+A arena solo funciona sem login: escolha a missão e pressione **Jogar agora**. Para disputar, abra **Duelo**, escolha seu nome de convidado ou entre com ChatGPT, crie uma sala e compartilhe o convite. O adversário também pode jogar como convidado.
 
 - O mesmo grafo, dificuldade e objetivo são usados pelos dois jogadores.
 - Há uma contagem de três segundos após a entrada do segundo jogador.

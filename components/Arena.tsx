@@ -33,6 +33,10 @@ import {
   Zap,
   UserRound,
 } from "lucide-react";
+import GameHeader from "./GameHeader";
+import GameLobby from "./GameLobby";
+import GameHUD from "./GameHUD";
+import { useGameSound } from "./useGameSound";
 import ProfilePage from "./ProfilePage";
 import { useAccount } from "./useAccount";
 import LearnPage from "./LearnPage";
@@ -90,7 +94,7 @@ type Page =
   | "learn"
   | "profile"
   | "duel";
-type Modal = "help" | "online" | "result" | "circuit" | null;
+type Modal = "help" | "result" | "circuit" | null;
 const STORAGE = "graph-wars-v1";
 const formatTime = (n: number) =>
   `${Math.floor(n / 60)
@@ -105,6 +109,8 @@ export default function Arena({
   authPaths: { signIn: string; signOut: string };
 }) {
   const auth = useAccount();
+  const sound = useGameSound();
+  const [inMatch, setInMatch] = useState(false);
   const storageKey = auth.account
     ? `${STORAGE}:${auth.account.userId}`
     : STORAGE;
@@ -285,10 +291,17 @@ export default function Arena({
     setModal(null);
   }
   function changeMode(value: Mode) {
+    sound.play("select");
     if (circuit) setCircuit(null);
     newRound(value, difficulty, page === "daily" ? day : undefined);
   }
   function navigate(next: Page) {
+    if (next === "arena") {
+      setInMatch(false);
+      setRunning(false);
+    }
+    sound.play("select");
+    window.scrollTo({ top: 0, behavior: "instant" });
     setPage(next);
     setCircuit(null);
     if (next === "daily") {
@@ -302,6 +315,7 @@ export default function Arena({
     setFeedback(null);
     if (mode === "color") {
       setColorHistory((old) => [...old, { ...colors }]);
+      sound.play("select");
       setColors((old) => ({ ...old, [id]: brush }));
       return;
     }
@@ -362,6 +376,7 @@ export default function Arena({
       });
       return;
     }
+    sound.play("select");
     setPath((old) => [...old, id]);
   }
   function onEdge(id: string) {
@@ -411,12 +426,14 @@ export default function Arena({
     begin();
     const result = validateSolution(graph, mode, path, selected, colors);
     if (!result.valid) {
+      sound.play("error");
       setMistakes((x) => x + 1);
       setFeedback({ kind: "error", text: result.message });
       return;
     }
     if (completion.current) return;
     completion.current = true;
+    sound.play("win");
     const seconds = running
       ? Math.floor((Date.now() - started.current) / 1000)
       : 0;
@@ -455,6 +472,7 @@ export default function Arena({
   }
   const hint = copy.hint;
   function nextAfterResult() {
+    setInMatch(true);
     if (circuit && circuit.round < 2) {
       const round = circuit.round + 1;
       setCircuit({ ...circuit, round });
@@ -466,212 +484,66 @@ export default function Arena({
     }
   }
   function startCircuit() {
+    setInMatch(true);
+    sound.play("start");
     const seed = `circuit-${Date.now()}`;
     setPage("arena");
     setCircuit({ round: 0, score: 0, seed });
     newRound("path", circuitDifficulty, `${seed}-0`);
   }
 
+  function launchGame() {
+    newRound(mode, difficulty);
+    setInMatch(true);
+    started.current = Date.now();
+    setRunning(true);
+    sound.play("start");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  const pageCopy = {
+    arena: ["ARENA SOLO", "Sua estratégia entra em campo."],
+    daily: ["MISSÃO DIÁRIA", "Um dia. Uma semente. Uma nova conquista."],
+    ranking: ["HALL DA FAMA", "Faça sua estratégia entrar para a história."],
+    history: ["REGISTRO DE BATALHAS", "Cada conexão conta uma história."],
+    learn: ["ARSENAL TÁTICO", "Conheça o terreno. Domine a próxima jogada."],
+    profile: ["CARD DO JOGADOR", "Sua identidade dentro e fora da arena."],
+    duel: ["DUELO 1V1", "Mesmo desafio. Duas mentes. Uma vitória."],
+  } as const;
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <button
-          className="brand"
-          onClick={() => navigate("arena")}
-          aria-label="Graph Wars, início"
-        >
-          <span className="brand-mark">
-            <Network size={24} />
-          </span>
-          <span>
-            graph<span className="brand-light">wars</span>
-            <small>CONNECT YOUR MIND</small>
-          </span>
-        </button>
-        <div className="sidebar-label">PLAYGROUND</div>
-        <nav aria-label="Navegação principal">
-          <button
-            className={page === "arena" ? "nav-item active" : "nav-item"}
-            onClick={() => navigate("arena")}
-          >
-            <LayoutGrid size={18} />
-            Arena
-            <span className="nav-dot" />
-          </button>
-          <button
-            className={page === "daily" ? "nav-item active" : "nav-item"}
-            onClick={() => navigate("daily")}
-          >
-            <Flame size={18} />
-            Desafio diário<span className="small-badge">1</span>
-          </button>
-          <button
-            className={page === "duel" ? "nav-item active" : "nav-item"}
-            onClick={() => navigate("duel")}
-          >
-            <Swords size={18} />
-            Duelo 1v1
-          </button>
-          <button className="nav-item" onClick={() => setModal("circuit")}>
-            <Trophy size={18} />
-            Circuito
-          </button>
-        </nav>
-        <div className="sidebar-label second">SUA JORNADA</div>
-        <nav aria-label="Sua jornada">
-          <button
-            className={page === "ranking" ? "nav-item active" : "nav-item"}
-            onClick={() => navigate("ranking")}
-          >
-            <Medal size={18} />
-            Ranking semanal
-          </button>
-          <button
-            className={page === "history" ? "nav-item active" : "nav-item"}
-            onClick={() => navigate("history")}
-          >
-            <History size={18} />
-            Histórico
-          </button>
-          <button
-            className={page === "learn" ? "nav-item active" : "nav-item"}
-            onClick={() => navigate("learn")}
-          >
-            <BookOpen size={18} />
-            Aprender
-          </button>
-          <button
-            className={page === "profile" ? "nav-item active" : "nav-item"}
-            onClick={() => navigate("profile")}
-          >
-            <UserRound size={18} />
-            Perfil
-          </button>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="level-card">
-            <div className="level-top">
-              <span className="level-icon">
-                <Zap size={17} />
-              </span>
-              <div>
-                <strong>Mente em evolução</strong>
-                <span>
-                  Nível {level} · {level < 4 ? "Explorador" : "Estrategista"}
-                </span>
-              </div>
-            </div>
-            <div className="level-track">
-              <i style={{ width: `${xpPercent}%` }} />
-            </div>
-            <div className="level-caption">
-              <span>{(totalXP % 3000).toLocaleString("pt-BR")} XP</span>
-              <span>3.000 XP</span>
-            </div>
-          </div>
-          <button className="help-nav" onClick={() => setModal("help")}>
-            <CircleHelp size={17} />
-            Como jogar
-            <ChevronRight size={14} />
-          </button>
-          <span className="sidebar-version">
-            GRAPH WARS <b>·</b> EARLY ACCESS
-          </span>
-        </div>
-      </aside>
+    <div
+      className={`app-shell game-shell ${page === "arena" && !inMatch ? "is-lobby" : ""} ${activePage && (inMatch || page === "daily") ? "is-battle" : ""}`}
+    >
+      <GameHeader
+        page={page}
+        name={name}
+        level={level}
+        xp={totalXP}
+        sound={sound.enabled}
+        onSound={sound.toggle}
+        onNavigate={navigate}
+      />
       <div className="main-shell">
-        <header className="topbar">
-          <div className="breadcrumbs">
-            Playground
-            <ChevronRight size={13} />
-            <strong>
-              {page === "arena"
-                ? "Arena"
-                : page === "daily"
-                  ? "Desafio diário"
-                  : page === "ranking"
-                    ? "Ranking semanal"
-                    : page === "history"
-                      ? "Histórico"
-                      : page === "profile"
-                        ? "Perfil"
-                        : page === "duel"
-                          ? "Duelo 1v1"
-                          : "Aprender"}
-            </strong>
-          </div>
-          <div className="topbar-right">
-            <span className="xp-pill">
-              <Zap size={14} />
-              {totalXP.toLocaleString("pt-BR")} XP
-            </span>
-            <span className="topbar-divider" />
-            <button
-              className="profile-button"
-              onClick={() => navigate("profile")}
-              aria-label="Abrir meu perfil"
-            >
-              <span className="avatar">{name.slice(0, 2).toUpperCase()}</span>
-              <span>
-                {name}
-                <small>
-                  {auth.account
-                    ? `Nível ${level} · Conectado`
-                    : "Modo convidado"}
-                </small>
-              </span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
-        </header>
         <main>
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow">
-                <span /> PENSE. CONECTE. CONQUISTE.
+          {page !== "arena" && (
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">
+                  <span />
+                  GRAPH WARS //{" "}
+                  {page === "duel" ? "MULTIPLAYER" : "PLAYER ZONE"}
+                </div>
+                <h1>{pageCopy[page][0]}</h1>
+                <p>{pageCopy[page][1]}</p>
               </div>
-              <h1>
-                {page === "daily"
-                  ? "Um novo dia. Um novo desafio."
-                  : page === "ranking"
-                    ? "Sua melhor versão, toda semana."
-                    : page === "history"
-                      ? "Cada conexão conta."
-                      : page === "learn"
-                        ? "Grandes ideias. Conexões simples."
-                        : page === "profile"
-                          ? "Sua mente. Sua identidade."
-                          : page === "duel"
-                            ? "A próxima jogada tem um rival."
-                            : "Sua próxima jogada começa aqui."}
-              </h1>
-              <p>
-                {page === "arena"
-                  ? "Transforme estratégia em conexões. Escolha um desafio e entre na arena."
-                  : page === "daily"
-                    ? "A mesma semente para todos. Uma solução para você encontrar."
-                    : page === "ranking"
-                      ? "Dispute, some pontos e acompanhe sua posição na arena."
-                      : page === "history"
-                        ? "Revisite suas conquistas e acompanhe sua evolução."
-                        : page === "profile"
-                          ? "Um nome para a arena. Uma identidade que é só sua."
-                          : page === "duel"
-                            ? "Crie uma sala, compartilhe o convite e dispute com ou sem login."
-                            : "Aprenda os conceitos enquanto coloca sua estratégia em prática."}
-              </p>
-            </div>
-            {activePage && (
               <button
                 className="button white heading-button"
                 onClick={() => setModal("help")}
               >
-                <BookOpen size={16} />
-                Guia rápido
-                <ArrowRight size={15} />
+                <CircleHelp size={16} />
+                COMO JOGAR
               </button>
-            )}
-          </div>
+            </div>
+          )}
           {page === "duel" ? (
             <DuelPage
               account={auth.account}
@@ -679,6 +551,7 @@ export default function Arena({
               loading={auth.loading}
               startGuest={auth.startGuest}
               signInPath={authPaths.signIn}
+              onSound={sound.play}
             />
           ) : page === "profile" ? (
             <ProfilePage
@@ -696,157 +569,72 @@ export default function Arena({
               wins={records.length}
               onSaved={setName}
             />
+          ) : page === "arena" && !inMatch ? (
+            <GameLobby
+              mode={mode}
+              difficulty={difficulty}
+              level={level}
+              xp={totalXP}
+              dailyDone={dailyDone}
+              onMode={changeMode}
+              onDifficulty={(value) => {
+                sound.play("select");
+                newRound(mode, value);
+              }}
+              onPlay={launchGame}
+              onDuel={() => navigate("duel")}
+              onDaily={() => navigate("daily")}
+              onCircuit={() => setModal("circuit")}
+              onLearn={() => navigate("learn")}
+            />
           ) : activePage ? (
             <>
-              <section className="hero-banner">
-                <div className="hero-content">
-                  <span className="hero-tag">
-                    <Sparkles size={12} />
+              <div className="battle-header">
+                <button
+                  className="battle-back"
+                  onClick={() => navigate("arena")}
+                >
+                  <ArrowLeft size={15} />
+                  LOBBY
+                </button>
+                <div className="battle-mission">
+                  <span>
                     {circuit
-                      ? `CIRCUITO · RODADA ${circuit.round + 1} DE 3`
+                      ? `CIRCUITO // RODADA ${circuit.round + 1} DE 3`
                       : page === "daily"
-                        ? "DESAFIO DO DIA"
-                        : "SUA MENTE É A MELHOR ESTRATÉGIA"}
+                        ? "OPERAÇÃO // MISSÃO DIÁRIA"
+                        : "OPERAÇÃO // SOLO"}{" "}
                   </span>
-                  <h2>
-                    {page === "daily" ? (
-                      "Uma semente. Muitas estratégias."
-                    ) : (
-                      <>
-                        Nem toda guerra
-                        <br />
-                        se vence pela força.
-                      </>
-                    )}
-                  </h2>
-                  <p>
-                    {page === "daily"
-                      ? "Resolva o desafio e registre sua conquista de hoje."
-                      : "Encontre caminhos. Construa conexões. Pense além do óbvio."}
-                  </p>
-                  <div className="hero-bottom">
-                    <span>
-                      <i />6 modos para dominar
-                    </span>
-                    <span>
-                      Infinitas conexões para explorar
-                      <ArrowRight size={14} />
-                    </span>
-                  </div>
+                  <h1>{modeInfo.title}</h1>
                 </div>
-                <div className="hero-art" aria-hidden="true">
-                  <svg viewBox="0 0 460 240">
-                    <defs>
-                      <radialGradient id="heroGlow">
-                        <stop stopColor="#a891ff" stopOpacity=".45" />
-                        <stop offset="1" stopColor="#a891ff" stopOpacity="0" />
-                      </radialGradient>
-                    </defs>
-                    <circle cx="225" cy="122" r="170" fill="url(#heroGlow)" />
-                    {[
-                      [75, 150, 155, 65],
-                      [75, 150, 195, 185],
-                      [155, 65, 245, 110],
-                      [155, 65, 300, 35],
-                      [195, 185, 245, 110],
-                      [195, 185, 340, 180],
-                      [245, 110, 300, 35],
-                      [245, 110, 340, 180],
-                      [245, 110, 395, 100],
-                      [300, 35, 395, 100],
-                      [340, 180, 395, 100],
-                    ].map(([x1, y1, x2, y2], i) => (
-                      <line
-                        key={i}
-                        x1={x1}
-                        y1={y1}
-                        x2={x2}
-                        y2={y2}
-                        stroke={
-                          i === 0 || i === 2 || i === 8 ? "#c4b5fd" : "#a996ef"
-                        }
-                        strokeWidth={i === 0 || i === 2 || i === 8 ? "3" : "1"}
-                        opacity={i === 0 || i === 2 || i === 8 ? "1" : ".35"}
-                      />
-                    ))}
-                    {[
-                      [75, 150],
-                      [155, 65],
-                      [195, 185],
-                      [245, 110],
-                      [300, 35],
-                      [340, 180],
-                      [395, 100],
-                    ].map(([cx, cy], i) => (
-                      <g key={i}>
-                        <circle
-                          cx={cx}
-                          cy={cy}
-                          r={i === 3 ? 30 : 21}
-                          fill={i === 3 ? "#d4c7ff" : "#6d50bf"}
-                          stroke="#b39af9"
-                          strokeWidth="1.5"
-                        />
-                        <text
-                          x={cx}
-                          y={cy + 5}
-                          textAnchor="middle"
-                          fill={i === 3 ? "#553797" : "#e5dcff"}
-                          fontSize="14"
-                          fontWeight="600"
-                        >
-                          {String.fromCharCode(65 + i)}
-                        </text>
-                      </g>
-                    ))}
-                  </svg>
-                  <span className="art-label one">think connected.</span>
-                  <span className="art-label two">∞ possibilidades</span>
-                </div>
-              </section>
-              <section className="modes-section" aria-label="Modos de jogo">
-                <div className="section-heading">
-                  <h2>
-                    Escolha seu desafio <span>01 — 06</span>
-                  </h2>
-                  <span className="section-note">
-                    <span className="status-dot" /> Aprenda jogando
-                  </span>
-                </div>
-                <div className="mode-grid">
+                <div className="battle-mode-switch" aria-label="Trocar missão">
                   {MODES.map((m) => (
                     <button
                       key={m.id}
-                      className={`mode-card ${m.color} ${mode === m.id ? "chosen" : ""}`}
-                      onClick={() => changeMode(m.id)}
+                      aria-label={m.title}
+                      title={m.title}
+                      aria-pressed={mode === m.id}
+                      className={mode === m.id ? "selected" : ""}
                       disabled={!!circuit}
+                      onClick={() => changeMode(m.id)}
                     >
-                      <span className="mode-icon">
-                        <m.icon size={21} />
-                      </span>
-                      <span className="mode-copy">
-                        <strong>{m.title}</strong>
-                        <small>{m.description}</small>
-                      </span>
-                      <span className="mode-radio">
-                        {mode === m.id && <span />}
-                      </span>
+                      <m.icon size={17} />
                     </button>
                   ))}
                 </div>
-              </section>
-              <section className="arena-section">
+              </div>
+              <section className="arena-section" id="battle-arena">
                 <div className="section-heading arena-heading">
                   <h2>
                     {circuit
-                      ? "Circuito de estratégia"
+                      ? "DESAFIO EM CIRCUITO"
                       : page === "daily"
-                        ? "Arena diária"
-                        : "Arena de treino"}
+                        ? "DESAFIO DO DIA"
+                        : "DESAFIO EM ANDAMENTO"}
                     <span className="solo-label">SOLO</span>
                   </h2>
                   <div className="difficulty-control">
-                    <span>Dificuldade</span>
+                    <span>NÍVEL DE AMEAÇA</span>
                     <select
                       aria-label="Dificuldade"
                       value={difficulty}
@@ -863,6 +651,12 @@ export default function Arena({
                     </select>
                   </div>
                 </div>
+                <GameHUD
+                  seconds={elapsed}
+                  cost={cost}
+                  label={copy.metric}
+                  unit={copy.unit}
+                />
                 <div className="arena-grid">
                   <div className="graph-card">
                     <div className="graph-card-header">
@@ -908,7 +702,7 @@ export default function Arena({
                     <div className="mission-top">
                       <span className="mission-label">
                         <Target size={15} />
-                        SUA MISSÃO
+                        OBJETIVO DA MISSÃO
                       </span>
                       <span className="difficulty-badge">
                         {DIFFICULTIES[difficulty]}
@@ -1021,12 +815,12 @@ export default function Arena({
                       {solved ? (
                         <>
                           <Trophy size={17} />
-                          Ver resultado
+                          VER VITÓRIA
                         </>
                       ) : (
                         <>
                           <CheckCheck size={18} />
-                          Validar solução
+                          CONFIRMAR JOGADA
                         </>
                       )}
                       <ArrowRight size={16} />
@@ -1085,44 +879,6 @@ export default function Arena({
                       : "Não existe sorte. Existe estratégia."}
                   </span>
                 </div>
-              </section>
-              <section className="bottom-cards">
-                <button
-                  className="daily-card"
-                  onClick={() => navigate("daily")}
-                >
-                  <span className="daily-icon">
-                    <Flame size={24} />
-                  </span>
-                  <div>
-                    <span className="eyebrow-small">
-                      UM NOVO GRAFO A CADA DIA
-                    </span>
-                    <h3>Seu desafio diário espera.</h3>
-                    <p>
-                      {dailyDone
-                        ? "Missão de hoje concluída. Volte amanhã!"
-                        : "Uma dose diária de estratégia para a sua mente."}
-                    </p>
-                  </div>
-                  <span className="daily-arrow">
-                    <ArrowRight size={19} />
-                  </span>
-                </button>
-                <button
-                  className="future-card"
-                  onClick={() => navigate("duel")}
-                >
-                  <span className="future-icon">
-                    <Swords size={24} />
-                  </span>
-                  <div>
-                    <span className="eyebrow-small">SUA PRÓXIMA DISPUTA</span>
-                    <h3>Dois jogadores. Um objetivo.</h3>
-                    <p>Convide alguém e jogue com ou sem login.</p>
-                  </div>
-                  <span className="soon-badge">JOGAR 1V1</span>
-                </button>
               </section>
             </>
           ) : page === "ranking" ? (
@@ -1276,6 +1032,8 @@ export default function Arena({
             <LearnPage
               onPlay={(nextMode) => {
                 setPage("arena");
+                setInMatch(true);
+                sound.play("start");
                 setCircuit(null);
                 newRound(nextMode, "beginner");
               }}
@@ -1283,11 +1041,12 @@ export default function Arena({
           )}
           <footer className="page-footer">
             <span>
-              graphwars <b>© {new Date().getFullYear()}</b>
+              <Network size={13} />
+              GRAPH WARS <b>ESTRATÉGIA É PODER.</b>
             </span>
-            <span>Feito para mentes que conectam.</span>
+            <span>SEM SORTE. SÓ CONEXÕES.</span>
             <button onClick={() => setModal("help")}>
-              Regras do jogo
+              MANUAL DO JOGADOR
               <ArrowRight size={12} />
             </button>
           </footer>
@@ -1323,6 +1082,11 @@ export default function Arena({
             </button>
             {modal === "result" ? (
               <>
+                <div className="victory-particles" aria-hidden="true">
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <i key={i} style={{ "--i": i } as React.CSSProperties} />
+                  ))}
+                </div>
                 <span className="result-trophy">
                   <Trophy size={38} />
                 </span>
@@ -1330,7 +1094,7 @@ export default function Arena({
                 <h2>
                   {circuit && circuit.round === 2
                     ? "Circuito conquistado!"
-                    : "Estratégia vencedora."}
+                    : "MISSÃO CUMPRIDA"}
                 </h2>
                 <p>{copy.result}</p>
                 <div className="result-score">
@@ -1426,49 +1190,6 @@ export default function Arena({
                   onClick={() => setModal(null)}
                 >
                   Entendi. Vamos jogar.
-                  <ArrowRight size={16} />
-                </button>
-              </>
-            ) : modal === "online" ? (
-              <>
-                <span className="modal-icon">
-                  <Swords size={30} />
-                </span>
-                <span className="soon-badge">PRÓXIMA ETAPA</span>
-                <h2>
-                  Seu próximo rival
-                  <br />
-                  pensa como você?
-                </h2>
-                <p>
-                  O duelo 1v1 será a próxima etapa do Graph Wars: mesmo grafo,
-                  mesmo objetivo, disputa em tempo real.
-                </p>
-                <div className="online-features">
-                  <span>
-                    <LockKeyhole size={17} />
-                    Salas privadas
-                  </span>
-                  <span>
-                    <Trophy size={17} />
-                    Torneios online
-                  </span>
-                  <span>
-                    <Medal size={17} />
-                    Ranking e temporadas
-                  </span>
-                </div>
-                <p className="panel-note">
-                  Esta versão já oferece seis modos solo, login e circuitos
-                  locais. Partidas online ainda não estão disponíveis.
-                </p>
-                <button
-                  className="button primary"
-                  onClick={() => {
-                    setModal("circuit");
-                  }}
-                >
-                  Jogar um circuito solo
                   <ArrowRight size={16} />
                 </button>
               </>
