@@ -519,8 +519,7 @@ export default function Arena({
         name={name}
         level={level}
         xp={totalXP}
-        sound={sound.enabled}
-        onSound={sound.toggle}
+        audio={sound}
         onNavigate={navigate}
       />
       <div className="main-shell">

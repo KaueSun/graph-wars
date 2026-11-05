@@ -52,6 +52,12 @@ Lobby de missões, grafo arrastável com teclado/toque, zoom, campo ampliável c
 
 Fontes e ilustrações são locais; efeitos sonoros opcionais começam desligados; animações respeitam movimento reduzido. Histórico e XP solo ficam no navegador. O ranking e as vitórias de duelos são persistidos pelo servidor. Nomes iguais são permitidos; identidade e autorização usam IDs, nunca o nome.
 
+### Música da arena
+
+O ícone de nota musical no cabeçalho abre três trilhas instrumentais originais: **Nexus**, **Órbita de Dijkstra** e **Cores do Infinito**. Melodias percorrem transições entre notas como vértices de um grafo, com piano sintetizado, arpejos, marimba e camadas de atmosfera. Não há arquivos externos de áudio nem assinaturas de streaming.
+
+Música e efeitos têm botões e volumes independentes. A primeira visita começa silenciosa; preferências ficam neste navegador. Quando já ativada, a música pode retomar após a primeira interação, conforme a política de áudio do navegador. Ela pausa com a aba oculta e para ao fechar o jogo. Os controles funcionam por toque ou teclado; Escape fecha o painel.
+
 ## Verificações
 
 ```sh

@@ -6,17 +6,16 @@ import {
   Network,
   Swords,
   UserRound,
-  Volume2,
-  VolumeX,
   Zap,
 } from "lucide-react";
+import AudioControls from "./AudioControls";
+import type { GameAudio } from "./useGameSound";
 type Props = {
   page: string;
   name: string;
   level: number;
   xp: number;
-  sound: boolean;
-  onSound: () => void;
+  audio: GameAudio;
   onNavigate: (
     page:
       | "arena"
@@ -33,8 +32,7 @@ export default function GameHeader({
   name,
   level,
   xp,
-  sound,
-  onSound,
+  audio,
   onNavigate,
 }: Props) {
   return (
@@ -99,15 +97,7 @@ export default function GameHeader({
           >
             <History size={17} />
           </button>
-          <button
-            className={`game-icon-button ${sound ? "enabled" : ""}`}
-            onClick={onSound}
-            aria-label={sound ? "Desativar som" : "Ativar som"}
-            aria-pressed={sound}
-            title={sound ? "Desativar som" : "Ativar som"}
-          >
-            {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
-          </button>
+          <AudioControls audio={audio} />
           <span className="game-xp">
             <Zap size={13} />
             {xp.toLocaleString("pt-BR")}

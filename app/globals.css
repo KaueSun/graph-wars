@@ -1,5 +1,141 @@
 @import "tailwindcss";
 
+.audio-controls {
+  position: relative;
+  flex-shrink: 0;
+}
+.audio-controls summary {
+  cursor: pointer;
+  list-style: none;
+}
+.audio-controls summary::-webkit-details-marker {
+  display: none;
+}
+.audio-controls summary::marker {
+  content: "";
+}
+.audio-controls[open] summary {
+  color: #c4f275;
+  background: #c4f27514;
+}
+.audio-panel {
+  position: absolute;
+  top: calc(100% + 18px);
+  right: 0;
+  width: 320px;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  padding: 23px;
+  border: 1px solid #54436f;
+  border-radius: 12px;
+  background: #111522;
+  box-shadow: 0 20px 70px #0009;
+  z-index: 150;
+  text-align: left;
+  color: #eef0ff;
+}
+.audio-panel h2 {
+  font-family: var(--display);
+  font-size: 20px;
+  margin: 12px 0 9px;
+  line-height: 1.3;
+}
+.audio-panel p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #a8afc4;
+  margin: 0 0 18px;
+}
+.audio-panel > small {
+  display: block;
+  color: #8c96ae;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.audio-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  gap: 9px;
+  padding: 10px;
+  margin: 16px 0;
+  background: #1a2031;
+  border: 1px solid #303a51;
+  border-radius: 6px;
+  color: #d9dced;
+  font-size: 12px;
+}
+.audio-toggle span {
+  flex: 1;
+  text-align: left;
+}
+.audio-toggle b {
+  font-size: 8px;
+  color: #8e97b0;
+}
+.audio-toggle[aria-pressed="true"] {
+  border-color: #9172be;
+  background: #a978e719;
+}
+.audio-toggle[aria-pressed="true"] b {
+  color: #c4f275;
+}
+.audio-field {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: 11px;
+  color: #b9c1d4;
+}
+.audio-field output {
+  float: right;
+  color: #c4f275;
+}
+.audio-field select {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 8px;
+  padding: 9px;
+  background: #0c101d;
+  color: #e4e6f3;
+  border: 1px solid #36425a;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.audio-field input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin-top: 5px;
+  accent-color: #bd92fa;
+  cursor: pointer;
+}
+.audio-panel .audio-mood {
+  color: #b99bdc;
+}
+@media (max-width: 850px) {
+  .audio-panel {
+    position: fixed;
+    top: 112px;
+    left: auto;
+    right: 18px;
+  }
+}
+@media (max-width: 620px) {
+  .audio-panel {
+    left: 14px;
+    right: 14px;
+    top: 114px;
+    width: auto;
+    max-height: calc(100dvh - 132px);
+    padding: 20px;
+  }
+  .audio-field select {
+    font-size: 16px;
+  }
+}
+
 @font-face {
   font-family: Oxanium;
   src: url("/fonts/oxanium-variable.ttf") format("truetype");
