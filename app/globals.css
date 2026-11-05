@@ -1,5 +1,419 @@
 @import "tailwindcss";
 
+.persistent-room {
+  margin-bottom: 24px;
+}
+.room-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 0;
+}
+.room-toolbar h2 {
+  font: 700 27px var(--display);
+  margin: 9px 0;
+}
+.room-toolbar h2 span {
+  color: var(--lime);
+  letter-spacing: 3px;
+}
+.room-toolbar p,
+.room-members > p,
+.room-settings > p,
+.room-result > p {
+  color: #97a2ba;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.room-toolbar > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+.room-options {
+  border: 1px solid #2a344c;
+  border-radius: 10px;
+  background: #101522;
+}
+.room-options > summary {
+  padding: 18px 20px;
+  cursor: pointer;
+  font: 600 14px var(--display);
+  color: #d3d8eb;
+}
+.room-options > summary span {
+  float: right;
+  color: #8f9bb4;
+  font: 400 11px var(--body);
+}
+.room-management-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1.12fr;
+  gap: 18px;
+  padding: 0 18px 18px;
+}
+.room-management-grid > section {
+  min-width: 0;
+  padding: 20px;
+  background: #141b2b;
+  border: 1px solid #2b354e;
+  border-radius: 8px;
+}
+.room-management-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 16px var(--display);
+  margin-bottom: 17px;
+}
+.room-management-grid h3 > b {
+  margin-left: auto;
+  color: var(--lime);
+  font-size: 12px;
+}
+.room-members ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.room-members li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #283248;
+}
+.room-members li > div {
+  min-width: 0;
+  flex: 1;
+}
+.room-members strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.room-members li small {
+  display: block;
+  margin-top: 5px;
+  color: #9da9c1;
+  font-size: 10px;
+}
+.room-member-avatar {
+  flex-shrink: 0;
+  width: 33px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #cfb0fd;
+  background: #ad7bee18;
+  font: 600 11px var(--display);
+}
+.room-members li > svg {
+  color: #d7af64;
+  flex-shrink: 0;
+}
+.room-members li button {
+  padding: 8px;
+  font-size: 10px;
+  color: #b0b9ce;
+  border: 1px solid #3a455e;
+  border-radius: 5px;
+}
+.room-members li .ban-confirm {
+  color: #ffacb8;
+  border-color: #a25067;
+  max-width: 98px;
+}
+.room-settings fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin: 15px 0;
+  border: 0;
+  padding: 0;
+}
+.room-settings label {
+  min-width: 0;
+  font-size: 10px;
+  color: #acb7d0;
+  line-height: 1.5;
+}
+.room-settings select,
+.room-settings input {
+  width: 100%;
+  min-width: 0;
+  min-height: 41px;
+  display: block;
+  margin-top: 7px;
+  background: #0c1221;
+  border: 1px solid #34415c;
+  color: #e1e6f5;
+  border-radius: 5px;
+  padding: 9px;
+  font-size: 12px;
+}
+.room-settings .button {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 10px;
+  min-height: 43px;
+}
+.room-settings > small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 10px;
+  color: #8b98b1;
+  margin-top: 15px;
+}
+.room-settings .room-host-note {
+  padding-top: 14px;
+  color: #bc9be8;
+}
+.room-chat h3 span {
+  margin-left: auto;
+  font-size: 7px;
+  color: #a5b575;
+  border: 1px solid #576342;
+  padding: 4px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+}
+.room-chat-log {
+  height: 250px;
+  overflow-y: auto;
+  scrollbar-color: #596078 #121827;
+  overscroll-behavior: contain;
+  padding: 0 5px 8px 0;
+}
+.room-chat-log > div {
+  padding: 10px 12px;
+  background: #1d263a;
+  border-radius: 7px;
+  margin-bottom: 9px;
+}
+.room-chat-log > .own-message {
+  background: #a575e219;
+  border-left: 2px solid #ab80e4;
+}
+.room-chat-log > div > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.room-chat-log strong {
+  color: #cdb2ef;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.room-chat-log time {
+  font-size: 9px;
+  color: #94a0b8;
+  flex-shrink: 0;
+}
+.room-chat-log p {
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+  color: #d3dbee;
+}
+.room-chat-log .chat-empty {
+  color: #8997b0;
+  padding: 14px;
+}
+.room-chat form {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+}
+.room-chat input {
+  flex: 1;
+  min-width: 0;
+  min-height: 43px;
+  background: #0c1221;
+  border: 1px solid #3b4863;
+  padding: 11px;
+  border-radius: 5px;
+  color: #edf0fa;
+  font-size: 12px;
+}
+.room-chat form button {
+  width: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #6e568e;
+  border-radius: 5px;
+  background: #a276d92b;
+  color: #caa4f5;
+}
+.room-chat > small {
+  display: block;
+  font-size: 9px;
+  line-height: 1.7;
+  color: #8d9ab5;
+  margin-top: 10px;
+}
+.room-result {
+  border: 1px solid #5b4b78;
+  background: linear-gradient(120deg, #221b36, #111b2b);
+  padding: 26px;
+  margin: 10px 0 24px;
+  border-radius: 10px;
+}
+.room-result.is-winner {
+  border-color: #799a51;
+}
+.room-result h2 {
+  font: 700 25px var(--display);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.room-result ol {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.room-result li {
+  background: #0b1021aa;
+  padding: 12px;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  font-size: 12px;
+}
+.room-result li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.room-result li > b {
+  color: var(--lime);
+}
+.room-result li > small {
+  grid-column: 1/-1;
+  color: #9bacc8;
+  font-size: 10px;
+}
+.room-ready-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px dashed #45516b;
+  padding: 22px;
+  color: #b9c8de;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.room-invite-copied {
+  padding: 10px 0;
+  font-size: 12px;
+  color: var(--lime);
+}
+.round-progress {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 22px 0;
+  padding: 17px;
+  border: 1px solid #394159;
+  border-radius: 8px;
+  background: #141a2b;
+  font-size: 12px;
+}
+.round-progress > strong {
+  color: #c5a3f1;
+  margin-left: auto;
+}
+.round-progress > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lime);
+  font-family: var(--display);
+}
+@media (max-width: 1100px) {
+  .room-management-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .room-chat {
+    grid-column: 1/-1;
+  }
+  .room-chat-log {
+    height: 190px;
+  }
+}
+@media (max-width: 700px) {
+  .room-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .room-toolbar h2 {
+    font-size: 22px;
+  }
+  .room-toolbar > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .room-management-grid {
+    grid-template-columns: 1fr;
+    padding: 0 12px 12px;
+    gap: 12px;
+  }
+  .room-management-grid > section {
+    padding: 18px;
+  }
+  .room-settings select,
+  .room-settings input,
+  .room-chat input {
+    font-size: 16px;
+  }
+  .room-options > summary {
+    padding: 17px 13px;
+    font-size: 12px;
+  }
+  .room-options > summary span {
+    float: none;
+    display: block;
+    margin: 8px 0 0 16px;
+    font-size: 10px;
+  }
+  .room-result {
+    padding: 20px;
+  }
+  .room-result ol {
+    grid-template-columns: 1fr;
+  }
+  .room-result h2 {
+    font-size: 22px;
+  }
+  .round-progress {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .round-progress > span:first-child {
+    flex-basis: 100%;
+  }
+  .round-progress > strong {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  .room-members li button {
+    min-height: 40px;
+  }
+  .room-chat form button {
+    min-height: 44px;
+  }
+}
+
 .audio-controls {
   position: relative;
   flex-shrink: 0;
@@ -2773,7 +3187,7 @@ main {
   overflow: hidden;
 }
 .duel-intro:after {
-  content: "1V1";
+  content: "2–8";
   position: absolute;
   right: 20px;
   top: 23px;

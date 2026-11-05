@@ -508,7 +508,7 @@ export default function Arena({
     history: ["REGISTRO DE BATALHAS", "Cada conexão conta uma história."],
     learn: ["ARSENAL TÁTICO", "Conheça o terreno. Domine a próxima jogada."],
     profile: ["CARD DO JOGADOR", "Sua identidade dentro e fora da arena."],
-    duel: ["DUELO 1V1", "Mesmo desafio. Duas mentes. Uma vitória."],
+    duel: ["SALAS MULTIPLAYER", "Mesmo desafio. Até oito mentes. Uma nova rodada."],
   } as const;
   return (
     <div

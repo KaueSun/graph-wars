@@ -1,18 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createClient } from "@libsql/client";
 import { generateChallenge } from "../lib/challenges";
-import { shortestPath } from "../lib/graph";
+import { chromaticSolution, shortestPath } from "../lib/graph";
 import type { RoomState } from "../lib/duel";
 const base = process.env.GRAPH_WARS_TEST_URL;
+const dbUrl = process.env.GRAPH_WARS_TEST_DATABASE_URL;
 test(
-  "Guest duels: isolated identities, duplicate names, protected profiles and one atomic winner",
-  { skip: !base },
+  "Persistent rooms: capacity races, all-player settlement, rematch, host authority, bans, chat, timeouts and leaderboard",
+  { skip: !base || !dbUrl },
   async () => {
+    assert.ok(
+      dbUrl!.startsWith("file:"),
+      "Integration requires an isolated local database, never production",
+    );
+    const db = createClient({ url: dbUrl! });
     const origin = new URL(base!).origin;
     async function request(
       path: string,
       method = "GET",
-      body?: unknown,
+      body: unknown = undefined,
       cookie = "",
       overrideOrigin = origin,
     ) {
@@ -24,21 +31,33 @@ test(
             ? { "Content-Type": "application/json", Origin: overrideOrigin }
             : {}),
         },
-        ...(method !== "GET" ? { body: JSON.stringify(body || {}) } : {}),
+        ...(method !== "GET" ? { body: JSON.stringify(body ?? {}) } : {}),
       });
-      const text = await response.text();
-      let data: any;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = { error: text };
-      }
-      return { response, data };
+      return {
+        status: response.status,
+        data: (await response.json()) as any,
+        headers: response.headers,
+      };
     }
+    async function guest(name: string) {
+      const result = await request("/api/guest", "POST", { displayName: name });
+      assert.equal(result.status, 200);
+      return {
+        cookie: result.headers.get("set-cookie")!.split(";")[0],
+        id: `guest:${result.data.guest.id}`,
+      };
+    }
+    const shared = `Equipe ${crypto.randomUUID().slice(0, 6)}`;
+    const a = await guest(shared),
+      b = await guest(shared),
+      c = await guest("Terceiro"),
+      d = await guest("Quarto");
+    assert.notEqual(a.cookie, b.cookie);
+    assert.notEqual(a.id, b.id);
     assert.equal((await request("/api/profile")).data.account, null);
     assert.equal(
-      (await request("/api/profile", "PUT", { displayName: "Blocked" }))
-        .response.status,
+      (await request("/api/profile", "PUT", { displayName: "no" }, a.cookie))
+        .status,
       401,
     );
     assert.equal(
@@ -47,219 +66,559 @@ test(
           mode: "path",
           difficulty: "beginner",
         })
-      ).response.status,
+      ).status,
       401,
     );
     assert.equal(
-      (await request("/api/guest", "POST", {}, "", "https://wrong.test"))
-        .response.status,
-      403,
-    );
-    const sharedName = "Duplo " + crypto.randomUUID().slice(0, 6);
-    const first = await request("/api/guest", "POST", {
-        displayName: sharedName,
-      }),
-      second = await request("/api/guest", "POST", { displayName: sharedName });
-    assert.equal(first.response.status, 200);
-    assert.equal(second.response.status, 200);
-    const firstHeader = first.response.headers.get("set-cookie")!,
-      secondHeader = second.response.headers.get("set-cookie")!;
-    assert.ok(firstHeader.includes("HttpOnly"));
-    assert.ok(firstHeader.includes("SameSite=Lax"));
-    const a = firstHeader.split(";")[0],
-      b = secondHeader.split(";")[0];
-    assert.ok(a !== b, "Guests must have independent sessions");
-    assert.ok(
-      first.data.guest.id !== second.data.guest.id,
-      "Separate stable guest IDs",
-    );
-    assert.equal(first.data.guest.displayName, second.data.guest.displayName);
-    await request("/api/guest", "POST", { displayName: "Novo Nome" }, a);
-    assert.equal(
-      (await request("/api/profile", "GET", undefined, a)).data.guest
-        .displayName,
-      "Novo Nome",
-    );
-    assert.equal(
-      (await request("/api/profile", "GET", undefined, b)).data.guest
-        .displayName,
-      sharedName,
-    );
-    assert.equal(
-      (await request("/api/profile", "PUT", { displayName: "No OAuth" }, a))
-        .response.status,
-      401,
-    );
-    await request("/api/guest", "POST", { displayName: sharedName }, a);
-    const created = await request(
-      "/api/rooms",
-      "POST",
-      { mode: "path", difficulty: "beginner" },
-      a,
-    );
-    assert.equal(created.response.status, 200);
-    const room = created.data.room as RoomState;
-    assert.equal(room.status, "waiting");
-    const joined = await request(`/api/rooms/${room.code}`, "POST", {}, b);
-    assert.equal(joined.response.status, 200);
-    assert.equal(joined.data.room.status, "playing");
-    const hostView = (
-      await request(`/api/rooms/${room.code}`, "GET", undefined, a)
-    ).data.room as RoomState;
-    assert.equal(hostView.seed, joined.data.room.seed);
-    assert.equal(hostView.startsAt, joined.data.room.startsAt);
-    assert.equal(hostView.seat, "host");
-    assert.equal(joined.data.room.seat, "guest");
-    assert.equal(
-      (
-        await request(
-          `/api/rooms/${room.code}`,
-          "PUT",
-          { path: ["A"], selected: [], colors: {} },
-          a,
-        )
-      ).response.status,
-      425,
-    );
-    const third = await request("/api/guest", "POST", {
-      displayName: "Terceiro",
-    });
-    const c = third.response.headers.get("set-cookie")!.split(";")[0];
-    assert.equal(
-      (await request(`/api/rooms/${room.code}`, "GET", undefined, c)).response
+      (await request("/api/rooms", "POST", {}, a.cookie, "https://wrong.test"))
         .status,
       403,
     );
-    assert.equal(
-      (await request(`/api/rooms/${room.code}`, "POST", {}, c)).response.status,
-      409,
+    const created = await request(
+      "/api/rooms",
+      "POST",
+      {
+        mode: "color",
+        difficulty: "advanced",
+        maxPlayers: 3,
+        roundSeconds: 30,
+      },
+      a.cookie,
     );
-    await new Promise((r) =>
-      setTimeout(r, Math.max(0, hostView.startsAt! - Date.now() + 40)),
+    assert.equal(created.status, 200);
+    const room = created.data.room as RoomState,
+      route = `/api/rooms/${room.code}`;
+    assert.equal(room.members.length, 1);
+    assert.equal(room.roundId, null);
+    const joinB = await request(route, "POST", {}, b.cookie);
+    assert.equal(joinB.status, 200);
+    assert.equal(
+      joinB.data.room.status,
+      "waiting",
+      "Host explicitly starts rounds",
+    );
+    const race = await Promise.all([
+      request(route, "POST", {}, c.cookie),
+      request(route, "POST", {}, d.cookie),
+    ]);
+    assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+    const third = race[0].status === 200 ? c : d,
+      outsider = race[0].status === 200 ? d : c;
+    assert.equal(
+      (await request(route, "GET", undefined, outsider.cookie)).status,
+      403,
+    );
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "start", roundNumber: 0 },
+          b.cookie,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "ban", playerId: a.id },
+          b.cookie,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          {
+            action: "settings",
+            revision: 0,
+            mode: "path",
+            difficulty: "beginner",
+            maxPlayers: 2,
+            roundSeconds: 30,
+          },
+          a.cookie,
+        )
+      ).status,
+      400,
+    );
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "chat", text: "x".repeat(281) },
+          a.cookie,
+        )
+      ).status,
+      400,
+    );
+    const chat = await request(
+      route,
+      "PATCH",
+      { action: "chat", text: "<b>Olá sala</b>" },
+      a.cookie,
+    );
+    assert.equal(chat.status, 200);
+    assert.equal(
+      (await request(route, "GET", undefined, b.cookie)).data.room.messages[0]
+        .text,
+      "<b>Olá sala</b>",
+    );
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "chat", text: "spam" },
+          a.cookie,
+        )
+      ).status,
+      429,
+    );
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "chat", text: "invasão" },
+          outsider.cookie,
+        )
+      ).status,
+      403,
+    );
+    const starts = await Promise.all([
+      request(route, "PATCH", { action: "start", roundNumber: 0 }, a.cookie),
+      request(route, "PATCH", { action: "start", roundNumber: 0 }, a.cookie),
+    ]);
+    assert.deepEqual(starts.map((r) => r.status).sort(), [200, 409]);
+    let current = starts.find((r) => r.status === 200)!.data.room as RoomState;
+    assert.equal(current.entries.length, 3);
+    assert.equal(current.roundNumber, 1);
+    const guestView = (await request(route, "GET", undefined, b.cookie)).data
+      .room as RoomState;
+    assert.equal(current.seed, guestView.seed);
+    assert.equal(current.deadline, guestView.deadline);
+    assert.equal(
+      (
+        await request(
+          route,
+          "PUT",
+          { roundId: current.roundId, path: [], selected: [], colors: {} },
+          a.cookie,
+        )
+      ).status,
+      425,
+    );
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.max(0, current.startsAt! - Date.now() + 50)),
     );
     const invalid = await request(
-      `/api/rooms/${room.code}`,
+      route,
       "PUT",
-      { path: ["A"], selected: [], colors: {} },
-      a,
+      { roundId: current.roundId, path: [], selected: [], colors: {} },
+      a.cookie,
     );
     assert.equal(invalid.data.valid, false);
     assert.equal(invalid.data.room.mistakes, 1);
-    await new Promise((r) => setTimeout(r, 430));
-    const graph = generateChallenge(room.seed, room.difficulty, room.mode);
-    const solution = {
-      path: shortestPath(graph).path,
-      selected: [],
-      colors: {},
-      score: 999999999,
-      elapsed: 0,
-      mode: "color",
-    };
-    const [submittedA, submittedB] = await Promise.all([
-      request(`/api/rooms/${room.code}`, "PUT", solution, a),
-      request(`/api/rooms/${room.code}`, "PUT", solution, b),
-    ]);
-    assert.ok([200, 409].includes(submittedA.response.status));
-    assert.ok([200, 409].includes(submittedB.response.status));
-    const finishedA = (
-      await request(`/api/rooms/${room.code}`, "GET", undefined, a)
-    ).data.room as RoomState;
-    const finishedB = (
-      await request(`/api/rooms/${room.code}`, "GET", undefined, b)
-    ).data.room as RoomState;
-    assert.equal(finishedA.status, "finished");
-    assert.equal(finishedA.winner, finishedB.winner);
-    assert.ok(finishedA.winner === "host" || finishedA.winner === "guest");
-    assert.ok(
-      finishedA.winnerScore! <= 1300 && finishedA.winnerScore! >= 100,
-      "Server rejects client-supplied score",
+    await new Promise((resolve) => setTimeout(resolve, 430));
+    const graph = generateChallenge(
+      current.seed,
+      current.difficulty,
+      current.mode,
     );
+    const colors = chromaticSolution(graph).colors;
+    assert.ok(
+      Object.keys(colors).length >= 12,
+      "Advanced coloring accepts all 12–14 vertices",
+    );
+    const payload = {
+      roundId: current.roundId,
+      path: [],
+      selected: [],
+      colors,
+      score: 99999999,
+      elapsed: 0,
+    };
+    const first = await request(route, "PUT", payload, a.cookie);
+    assert.equal(first.status, 200);
+    assert.equal(first.data.valid, true);
+    assert.equal(first.data.room.status, "playing");
+    assert.equal(first.data.room.winnerId, null);
     assert.equal(
-      [submittedA, submittedB].filter((r) => r.data.won === true).length,
-      1,
-      "Exactly one winner",
+      (await request(route, "GET", undefined, b.cookie)).data.room.entries.find(
+        (e: any) => e.playerId === a.id,
+      ).score,
+      0,
+      "Opponent score hidden until result",
+    );
+    assert.equal((await request(route, "PUT", payload, a.cookie)).status, 409);
+    const next = await request(route, "PUT", payload, b.cookie);
+    assert.equal(next.data.room.status, "playing");
+    const finish = await request(
+      route,
+      "PUT",
+      { roundId: current.roundId, giveUp: true },
+      third.cookie,
+    );
+    assert.equal(finish.status, 200);
+    current = finish.data.room;
+    assert.equal(current.status, "finished");
+    assert.equal(
+      current.winnerId,
+      b.id,
+      "More points beats the first valid solution",
+    );
+    assert.equal(current.members.length, 3);
+    assert.equal(current.code, room.code);
+    assert.ok(current.winnerScore! <= 1800);
+    let ledger = await db.execute({
+      sql: "SELECT COUNT(*) AS n FROM rooms WHERE code=?",
+      args: [`round-${current.roundId}`],
+    });
+    assert.equal(ledger.rows[0].n, 1);
+    await Promise.all([
+      request(route, "GET", undefined, a.cookie),
+      request(route, "GET", undefined, b.cookie),
+    ]);
+    ledger = await db.execute({
+      sql: "SELECT COUNT(*) AS n FROM rooms WHERE code=?",
+      args: [`round-${current.roundId}`],
+    });
+    assert.equal(ledger.rows[0].n, 1, "Settlement is idempotent");
+    const saved = await request(
+      route,
+      "PATCH",
+      {
+        action: "settings",
+        revision: current.revision,
+        mode: "path",
+        difficulty: "beginner",
+        maxPlayers: 3,
+        roundSeconds: 30,
+      },
+      a.cookie,
+    );
+    assert.equal(saved.status, 200);
+    const rematch = await request(
+      route,
+      "PATCH",
+      { action: "start", roundNumber: 1 },
+      a.cookie,
+    );
+    assert.equal(rematch.status, 200);
+    const secondRound = rematch.data.room as RoomState;
+    assert.equal(secondRound.code, current.code);
+    assert.equal(secondRound.members.length, 3);
+    assert.notEqual(secondRound.roundId, current.roundId);
+    assert.notEqual(secondRound.seed, current.seed);
+    assert.equal(
+      (await request(route, "PUT", payload, a.cookie)).status,
+      409,
+      "Late previous-round payload rejected",
+    );
+    const changed = await request(
+      route,
+      "PATCH",
+      {
+        action: "settings",
+        revision: secondRound.revision,
+        mode: "euler",
+        difficulty: "intermediate",
+        maxPlayers: 4,
+        roundSeconds: 120,
+      },
+      a.cookie,
+    );
+    assert.equal(changed.status, 200);
+    assert.equal(changed.data.room.mode, "path");
+    assert.equal(changed.data.room.nextSettings.mode, "euler");
+    assert.equal(changed.data.room.deadline, secondRound.deadline);
+    const watching = await request(route, "POST", {}, outsider.cookie);
+    assert.equal(watching.status, 200);
+    assert.ok(
+      !watching.data.room.entries.some((e: any) => e.playerId === outsider.id),
+    );
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.max(0, secondRound.startsAt! - Date.now() + 50)),
     );
     assert.equal(
       (
         await request(
-          `/api/rooms/${room.code}`,
+          route,
           "PUT",
-          solution,
-          a,
-          "https://wrong.test",
+          { roundId: secondRound.roundId, giveUp: true },
+          outsider.cookie,
         )
-      ).response.status,
+      ).status,
       403,
     );
-    const newRoom = (
-      await request(
-        "/api/rooms",
-        "POST",
-        { mode: "path", difficulty: "beginner" },
-        a,
-      )
-    ).data.room as RoomState;
-    const ready = (await request(`/api/rooms/${newRoom.code}`, "POST", {}, b))
-      .data.room as RoomState;
-    await new Promise((r) =>
-      setTimeout(r, Math.max(0, ready.startsAt! - Date.now() + 40)),
-    );
-    const otherCookie = finishedA.winner === "host" ? b : a;
-    const otherGraph = generateChallenge(
-      ready.seed,
-      ready.difficulty,
-      ready.mode,
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "ban", playerId: a.id },
+          a.cookie,
+        )
+      ).status,
+      400,
     );
     assert.equal(
       (
         await request(
-          `/api/rooms/${newRoom.code}`,
-          "PUT",
-          { path: shortestPath(otherGraph).path, selected: [], colors: {} },
-          otherCookie,
+          route,
+          "PATCH",
+          { action: "ban", playerId: third.id },
+          a.cookie,
         )
-      ).data.won,
+      ).status,
+      200,
+    );
+    assert.equal(
+      (await request(route, "GET", undefined, third.cookie)).status,
+      403,
+    );
+    assert.equal((await request(route, "POST", {}, third.cookie)).status, 403);
+    assert.equal(
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "chat", text: "ban evasion" },
+          third.cookie,
+        )
+      ).status,
+      403,
+    );
+    const secondGraph = generateChallenge(
+      secondRound.seed,
+      secondRound.difficulty,
+      secondRound.mode,
+    );
+    assert.equal(
+      (
+        await request(
+          route,
+          "PUT",
+          {
+            roundId: secondRound.roundId,
+            path: shortestPath(secondGraph).path,
+            selected: [],
+            colors: {},
+          },
+          a.cookie,
+        )
+      ).data.valid,
       true,
     );
+    const secondFinish = await request(
+      route,
+      "PUT",
+      { roundId: secondRound.roundId, giveUp: true },
+      b.cookie,
+    );
+    assert.equal(secondFinish.data.room.status, "finished");
+    assert.equal(secondFinish.data.room.winnerId, a.id);
     const ranking = (await request("/api/leaderboard")).data;
-    assert.ok(
-      ranking.players.filter((p: any) => p.displayName === sharedName)
-        .length === 2,
-      "Same nickname must not merge distinct players in rankings",
+    assert.equal(
+      ranking.players.filter((p: any) => p.displayName === shared).length,
+      2,
+      "Duplicate names retain distinct totals across rounds",
     );
     assert.ok(
       ranking.players.every(
         (p: any) =>
           Object.keys(p).sort().join(",") === "displayName,score,wins",
       ),
-      "Ranking must not expose account IDs or email",
     );
+    assert.equal((await request(route, "DELETE", {}, a.cookie)).status, 200);
+    const newHost = (await request(route, "GET", undefined, b.cookie)).data
+      .room as RoomState;
+    assert.equal(newHost.seat, "host");
+    assert.equal(newHost.code, room.code);
+    assert.equal(newHost.members.length, 2);
     assert.equal(
-      (await request("/api/leaderboard?scope=season")).data.scope,
-      "season",
-    );
-    const waiting = (
-      await request(
-        "/api/rooms",
-        "POST",
-        { mode: "color", difficulty: "beginner" },
-        a,
-      )
-    ).data.room as RoomState;
-    assert.equal(
-      (await request(`/api/rooms/${waiting.code}`, "DELETE", {}, c)).response
-        .status,
+      (
+        await request(
+          route,
+          "PATCH",
+          { action: "start", roundNumber: 2 },
+          a.cookie,
+        )
+      ).status,
       403,
     );
+    const thirdRound = (
+      await request(
+        route,
+        "PATCH",
+        { action: "start", roundNumber: 2 },
+        b.cookie,
+      )
+    ).data.room as RoomState;
+    assert.equal(thirdRound.mode, "euler");
+    assert.equal(thirdRound.entries.length, 2);
+    // Move only the isolated test database clock instead of waiting two minutes.
+    await db.execute({
+      sql: "UPDATE lobby_rounds SET starts_at=?,deadline=? WHERE id=?",
+      args: [Date.now() - 121000, Date.now() - 1, thirdRound.roundId],
+    });
+    const timedOut = (await request(route, "GET", undefined, b.cookie)).data
+      .room as RoomState;
+    assert.equal(timedOut.status, "finished");
+    assert.equal(timedOut.winnerId, null);
+    assert.ok(timedOut.entries.every((e) => e.status === "timeout"));
     assert.equal(
-      (await request(`/api/rooms/${waiting.code}`, "DELETE", {}, a)).data.room
-        .status,
-      "cancelled",
-    );
-    assert.equal(
-      (await request(`/api/rooms/${waiting.code}`, "POST", {}, b)).response
-        .status,
+      (
+        await request(
+          route,
+          "PUT",
+          { roundId: thirdRound.roundId, giveUp: true },
+          b.cookie,
+        )
+      ).status,
       409,
     );
+    await request(
+      route,
+      "PATCH",
+      {
+        action: "settings",
+        revision: timedOut.revision,
+        mode: "path",
+        difficulty: "beginner",
+        maxPlayers: 4,
+        roundSeconds: 30,
+      },
+      b.cookie,
+    );
+    const partial = (
+      await request(
+        route,
+        "PATCH",
+        { action: "start", roundNumber: 3 },
+        b.cookie,
+      )
+    ).data.room as RoomState;
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.max(0, partial.startsAt! - Date.now() + 40)),
+    );
+    const partialGraph = generateChallenge(
+      partial.seed,
+      partial.difficulty,
+      partial.mode,
+    );
+    const partialSolution = {
+      roundId: partial.roundId,
+      path: shortestPath(partialGraph).path,
+      selected: [],
+      colors: {},
+    };
+    assert.equal(
+      (await request(route, "PUT", partialSolution, b.cookie)).data.room.status,
+      "playing",
+    );
+    await db.execute({
+      sql: "UPDATE lobby_rounds SET deadline=? WHERE id=?",
+      args: [Date.now() - 1, partial.roundId],
+    });
+    const timeoutWin = (await request(route, "GET", undefined, b.cookie)).data
+      .room as RoomState;
+    assert.equal(timeoutWin.status, "finished");
+    assert.equal(timeoutWin.winnerId, b.id);
+    assert.equal(
+      timeoutWin.entries.find((e) => e.playerId === outsider.id)?.status,
+      "timeout",
+    );
+    const concurrent = (
+      await request(
+        route,
+        "PATCH",
+        { action: "start", roundNumber: 4 },
+        b.cookie,
+      )
+    ).data.room as RoomState;
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.max(0, concurrent.startsAt! - Date.now() + 40)),
+    );
+    const cg = generateChallenge(
+      concurrent.seed,
+      concurrent.difficulty,
+      concurrent.mode,
+    );
+    const simultaneous = {
+      roundId: concurrent.roundId,
+      path: shortestPath(cg).path,
+      selected: [],
+      colors: {},
+    };
+    const sent = await Promise.all([
+      request(route, "PUT", simultaneous, b.cookie),
+      request(route, "PUT", simultaneous, outsider.cookie),
+    ]);
+    assert.ok(
+      sent.every(
+        (response) => response.status === 200 && response.data.valid === true,
+      ),
+    );
+    const finalRound = (await request(route, "GET", undefined, b.cookie)).data
+      .room as RoomState;
+    assert.equal(finalRound.status, "finished");
+    assert.equal(
+      finalRound.entries.filter((e) => e.status === "solved").length,
+      2,
+    );
+    const awards = await db.execute({
+      sql: "SELECT COUNT(*) AS n FROM rooms WHERE code=?",
+      args: [`round-${finalRound.roundId}`],
+    });
+    assert.equal(awards.rows[0].n, finalRound.winnerId ? 1 : 0);
+    // TTL filtering and cap are server-side, not just client rendering.
+    await db.execute({
+      sql: "UPDATE lobby_messages SET expires_at=? WHERE room_code=?",
+      args: [Date.now() - 1, room.code],
+    });
+    assert.equal(
+      (await request(route, "GET", undefined, b.cookie)).data.room.messages
+        .length,
+      0,
+    );
+    const memberName = "A".repeat(24);
+    for (let i = 0; i < 55; i++)
+      await db.execute({
+        sql: "INSERT INTO lobby_messages VALUES(?,?,?,?,?,?,?)",
+        args: [
+          `test-${i}`,
+          room.code,
+          b.id,
+          memberName,
+          `msg ${i}`,
+          Date.now() + i,
+          Date.now() + 100000,
+        ],
+      });
+    assert.equal(
+      (await request(route, "GET", undefined, b.cookie)).data.room.messages
+        .length,
+      50,
+    );
+    assert.equal((await request(route, "DELETE", {}, b.cookie)).status, 200);
+    assert.equal(
+      (await request(route, "DELETE", {}, outsider.cookie)).status,
+      200,
+    );
+    assert.equal(
+      (await request(route, "POST", {}, a.cookie)).status,
+      410,
+      "Empty room expires",
+    );
+    db.close();
   },
 );

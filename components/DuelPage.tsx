@@ -31,6 +31,7 @@ import {
 import type { RoomState } from "@/lib/duel";
 import GraphBoard, { PALETTE } from "./GraphBoard";
 import { MODES } from "./modes";
+import RoomPanel from "./RoomPanel";
 import type { GameSound } from "./useGameSound";
 
 type Props = {
@@ -53,6 +54,14 @@ const DIFFICULTY = {
   intermediate: "Intermediário",
   advanced: "Avançado",
 };
+class RoomHttpError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
 async function callRoom(
   path: string,
   method = "GET",
@@ -77,7 +86,10 @@ async function callRoom(
     throw new Error("A arena não respondeu como esperado. Tente novamente.");
   }
   if (!response.ok)
-    throw new Error(data.error || "Não foi possível conectar à sala.");
+    throw new RoomHttpError(
+      data.error || "Não foi possível conectar à sala.",
+      response.status,
+    );
   return data;
 }
 export default function DuelPage({
@@ -90,6 +102,8 @@ export default function DuelPage({
 }: Props) {
   const [room, setRoom] = useState<RoomState | null>(null);
   const [mode, setMode] = useState("path");
+  const [maxPlayers, setMaxPlayers] = useState(2);
+  const [roundSeconds, setRoundSeconds] = useState(180);
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
   const [code, setCode] = useState("");
   const [name, setName] = useState(guest?.displayName || "Convidado");
@@ -109,8 +123,14 @@ export default function DuelPage({
   );
   const graph = useMemo(
     () =>
-      room ? generateChallenge(room.seed, room.difficulty, room.mode) : null,
+      room?.roundId
+        ? generateChallenge(room.seed, room.difficulty, room.mode)
+        : null,
     [room?.seed, room?.mode, room?.difficulty],
+  );
+  const optimum = useMemo(
+    () => (graph && room ? solutionOptimum(graph, room.mode) : 0),
+    [graph, room?.mode],
   );
   useEffect(() => {
     const query = new URLSearchParams(window.location.search).get("room");
@@ -126,6 +146,36 @@ export default function DuelPage({
     if (guest) setName(guest.displayName);
   }, [guest?.displayName]);
   function receive(next: RoomState) {
+    if (
+      roomRef.current?.code === next.code &&
+      (next.roundNumber < roomRef.current.roundNumber ||
+        next.revision < roomRef.current.revision ||
+        (next.roundId === roomRef.current.roundId &&
+          roomRef.current.status === "finished" &&
+          next.status === "playing"))
+    )
+      return;
+    if (
+      roomRef.current?.code === next.code &&
+      roomRef.current.serverTime > next.serverTime
+    )
+      return;
+    if (next.roundId !== roomRef.current?.roundId) {
+      setPath(["A"]);
+      setSelected([]);
+      setColors({});
+      setColorHistory([]);
+      setStatus("");
+      if (next.roundId) onSound?.("start");
+    }
+    if (
+      next.status === "finished" &&
+      roomRef.current?.status === "playing" &&
+      next.winnerId === next.ownId
+    )
+      onSound?.("win");
+    if (next.status === "finished" && roomRef.current?.status === "playing")
+      setStatus("");
     clockOffset.current = next.serverTime - Date.now();
     roomRef.current = next;
     setRoom(next);
@@ -158,14 +208,15 @@ export default function DuelPage({
     };
   }, [loading]);
   useEffect(() => {
+    if (room?.status !== "playing") return;
     const interval = window.setInterval(
       () => setClock(Date.now() + clockOffset.current),
-      250,
+      1000,
     );
     return () => window.clearInterval(interval);
-  }, []);
+  }, [room?.status]);
   useEffect(() => {
-    if (!room || !["waiting", "playing"].includes(room.status)) return;
+    if (!room) return;
     let cancelled = false;
     let timer: number;
     async function poll() {
@@ -176,17 +227,29 @@ export default function DuelPage({
           setError(null);
         }
       } catch (e) {
-        if (!cancelled) setError((e as Error).message);
+        if (!cancelled) {
+          setError((e as Error).message);
+          if (
+            e instanceof RoomHttpError &&
+            [401, 403, 404, 410].includes(e.status)
+          ) {
+            roomRef.current = null;
+            setRoom(null);
+            try {
+              sessionStorage.removeItem("gw-active-room");
+            } catch {}
+          }
+        }
       }
       if (!cancelled)
         timer = window.setTimeout(
           poll,
-          document.hidden ? 10000 : room?.status === "waiting" ? 2000 : 1000,
+          document.hidden ? 10000 : room?.status === "playing" ? 1000 : 2000,
         );
     }
     timer = window.setTimeout(
       poll,
-      document.hidden ? 10000 : room?.status === "waiting" ? 2000 : 1000,
+      document.hidden ? 10000 : room?.status === "playing" ? 1000 : 2000,
     );
     return () => {
       cancelled = true;
@@ -206,7 +269,7 @@ export default function DuelPage({
       const data = await callRoom(
         create ? "/api/rooms" : `/api/rooms/${code.trim().toUpperCase()}`,
         "POST",
-        create ? { mode, difficulty } : {},
+        create ? { mode, difficulty, maxPlayers, roundSeconds } : {},
       );
       setPath(["A"]);
       setSelected([]);
@@ -236,7 +299,11 @@ export default function DuelPage({
     room.status === "playing" &&
     !!room.startsAt &&
     clock >= room.startsAt;
-  const locked = !active || busy;
+  const locked =
+    !active ||
+    busy ||
+    clock >= (room?.deadline ?? 0) ||
+    room?.entries.find((e) => e.playerId === room.ownId)?.status !== "pending";
   function onNode(id: string) {
     if (locked || !room || !graph) return;
     setStatus("");
@@ -327,9 +394,14 @@ export default function DuelPage({
         path,
         selected,
         colors,
+        roundId: room.roundId,
       });
       receive(data.room);
-      setStatus(data.message || "");
+      setStatus(
+        data.room.status === "finished"
+          ? "Rodada encerrada. Resultado confirmado."
+          : data.message || "",
+      );
       onSound?.(data.won ? "win" : data.valid ? "select" : "error");
     } catch (e) {
       setError((e as Error).message);
@@ -337,21 +409,59 @@ export default function DuelPage({
       setBusy(false);
     }
   }
-  function leave() {
-    if (room && ["waiting", "playing"].includes(room.status))
-      void callRoom(`/api/rooms/${room.code}`, "DELETE").catch(() => {});
-    try {
-      sessionStorage.removeItem("gw-active-room");
-    } catch {}
-    setRoom(null);
-    roomRef.current = null;
-    setStatus("");
+  async function action(input: Record<string, unknown>) {
+    if (!room) return;
+    setBusy(true);
     setError(null);
-    setCopied(false);
-    setPath(["A"]);
-    setSelected([]);
-    setColors({});
-    setColorHistory([]);
+    try {
+      const data = await callRoom(`/api/rooms/${room.code}`, "PATCH", input);
+      receive(data.room);
+    } catch (e) {
+      setError((e as Error).message);
+      throw e;
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function giveUp() {
+    if (!room || locked) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await callRoom(`/api/rooms/${room.code}`, "PUT", {
+        roundId: room.roundId,
+        giveUp: true,
+      });
+      receive(data.room);
+      setStatus(
+        data.room.status === "finished"
+          ? "Rodada encerrada. Resultado confirmado."
+          : data.message || "",
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function leave() {
+    if (!room || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await callRoom(`/api/rooms/${room.code}`, "DELETE");
+      try {
+        sessionStorage.removeItem("gw-active-room");
+      } catch {}
+      roomRef.current = null;
+      setRoom(null);
+      setStatus("");
+      setCopied(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
   if (!room)
     return (
@@ -360,15 +470,18 @@ export default function DuelPage({
           <span className="profile-large-avatar">
             <Swords size={35} />
           </span>
-          <span className="profile-kicker">DUAS MENTES. O MESMO DESAFIO.</span>
+          <span className="profile-kicker">
+            ATÉ OITO MENTES. O MESMO DESAFIO.
+          </span>
           <h2>
             Convide alguém.
             <br />
             Conecte mais rápido.
           </h2>
           <p>
-            A primeira solução correta vence. O grafo é igual para os dois e o
-            resultado é validado pelo servidor.
+            Todos jogam o mesmo grafo. O resultado é comparado após todos
+            terminarem ou o tempo acabar. Maior pontuação vence; o tempo
+            desempata.
           </p>
           <div className="duel-benefits">
             <span>
@@ -377,7 +490,7 @@ export default function DuelPage({
             </span>
             <span>
               <ShieldCheck size={16} />
-              Mesmo desafio para os dois
+              Mesmo desafio para todos
             </span>
             <span>
               <Zap size={16} />
@@ -447,6 +560,32 @@ export default function DuelPage({
                 ))}
               </select>
             </label>
+            <label className="profile-field">
+              <span>Limite de jogadores</span>
+              <select
+                value={maxPlayers}
+                onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                disabled={busy}
+              >
+                {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <option key={n} value={n}>
+                    {n} jogadores
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="profile-field">
+              <span>Tempo máximo (segundos)</span>
+              <input
+                type="number"
+                min={30}
+                max={900}
+                step={1}
+                value={roundSeconds}
+                onChange={(e) => setRoundSeconds(Number(e.target.value))}
+                disabled={busy}
+              />
+            </label>
             <button
               className="button primary"
               onClick={() => void enter(true)}
@@ -503,256 +642,29 @@ export default function DuelPage({
         </div>
       </section>
     );
-  if (room.status === "waiting")
-    return (
-      <section className="content-panel room-waiting">
-        <span className="profile-large-avatar">
-          <Users size={35} />
-        </span>
-        <span className="profile-kicker">SALA PRIVADA CRIADA</span>
-        <h2>Falta uma mente para esta conexão.</h2>
-        <p>Envie o convite a outro jogador. Ele pode entrar como convidado.</p>
-        <div className="room-code" aria-label="Código da sala">
-          {room.code}
-        </div>
-        <button className="button primary" onClick={() => void copyInvite()}>
-          {copied ? <CheckCheck size={16} /> : <Copy size={16} />}{" "}
-          {copied ? "Convite copiado" : "Copiar convite"}
-        </button>
-        <div className="room-preview">
-          <span>{MODES.find((m) => m.id === room.mode)?.title}</span>
-          <b>·</b>
-          <span>{DIFFICULTY[room.difficulty]}</span>
-        </div>
-        <span className="room-pulse">
-          <i />
-          Aguardando adversário…
-        </span>
-        <p className="panel-note">
-          Convites expiram em 10 minutos. O cronômetro começa para os dois após
-          a entrada do segundo jogador.
-        </p>
-        {error && (
-          <div className="feedback error" role="alert">
-            {error}
-          </div>
-        )}
-        {status && <p role="status">{status}</p>}
-        <button className="text-button" onClick={leave}>
-          Voltar ao lobby
-        </button>
-      </section>
-    );
-  if (!graph) return null;
-  const copy = challengeCopy(
-    room.mode,
-    graph,
-    solutionOptimum(graph, room.mode),
-  );
-  const metric =
-    room.mode === "path"
+  const copy = graph ? challengeCopy(room.mode, graph, optimum) : null;
+  const metric = !graph
+    ? 0
+    : room.mode === "path"
       ? pathCost(graph, path)
       : room.mode === "tree"
         ? graph.edges
             .filter((e) => selected.includes(e.id))
-            .reduce((s, e) => s + e.weight, 0)
+            .reduce((sum, e) => sum + e.weight, 0)
         : room.mode === "color"
           ? new Set(Object.values(colors)).size
           : room.mode === "hamilton"
             ? new Set(path).size
             : path.length - 1;
-  const seconds = room.startsAt
-    ? Math.max(
-        0,
-        Math.floor(((room.finishedAt || clock) - room.startsAt) / 1000),
+  const seconds = room.deadline
+    ? Math.min(
+        Math.ceil((room.deadline - (room.startsAt ?? room.deadline)) / 1000),
+        Math.max(0, Math.ceil((room.deadline - clock) / 1000)),
       )
     : 0;
-  const finished = room.status === "finished",
-    won = room.winner === room.seat;
+  const own = room.entries.find((e) => e.playerId === room.ownId);
   return (
     <section className="duel-active">
-      <div className="duel-scoreboard">
-        <div>
-          <span className="avatar">
-            {room.hostName.slice(0, 2).toUpperCase()}
-          </span>
-          <span>
-            {room.hostName}
-            <small>{room.seat === "host" ? "Você" : "Adversário"}</small>
-          </span>
-          {room.winner === "host" && <Trophy size={18} />}
-        </div>
-        <span className="versus">VS</span>
-        <div>
-          <span className="avatar">
-            {room.guestName?.slice(0, 2).toUpperCase()}
-          </span>
-          <span>
-            {room.guestName}
-            <small>{room.seat === "guest" ? "Você" : "Adversário"}</small>
-          </span>
-          {room.winner === "guest" && <Trophy size={18} />}
-        </div>
-        <span className="duel-room-tag">SALA {room.code}</span>
-      </div>
-      {finished && (
-        <div className={`duel-outcome ${won ? "won" : ""}`} role="status">
-          <Trophy size={28} />
-          <div>
-            <h2>
-              {won
-                ? "Sua estratégia chegou primeiro."
-                : "Uma boa disputa. A próxima pode ser sua."}
-            </h2>
-            <p>
-              {won
-                ? `Vitória! +${room.winnerScore} pontos.`
-                : `${room.winner === "host" ? room.hostName : room.guestName} venceu com ${room.winnerScore} pontos.`}{" "}
-              Resultado confirmado pelo servidor.
-            </p>
-          </div>
-          <button className="button white" onClick={leave}>
-            Novo duelo
-            <ArrowRight size={16} />
-          </button>
-        </div>
-      )}
-      {["expired", "cancelled"].includes(room.status) && (
-        <div className="feedback info">
-          <Clock3 size={17} />
-          <span>A partida foi encerrada. Crie uma nova conexão.</span>
-          <button onClick={leave}>Voltar ao lobby</button>
-        </div>
-      )}
-      <div className="arena-grid">
-        <div className="graph-card">
-          <div className="graph-card-header">
-            <Swords size={17} />
-            <h3>{MODES.find((m) => m.id === room.mode)?.title}</h3>
-            <span className="algorithm-label">DUELO 1V1</span>
-            <span className="duel-sync">Atualiza a cada segundo</span>
-          </div>
-          <GraphBoard
-            key={room.code}
-            graph={graph}
-            mode={room.mode}
-            path={path}
-            selected={selected}
-            colors={colors}
-            solved={locked}
-            onNode={onNode}
-            onEdge={onEdge}
-            onUndo={undo}
-            onReset={() => {
-              if (!locked) {
-                setPath(["A"]);
-                setSelected([]);
-                setColors({});
-                setColorHistory([]);
-              }
-            }}
-          />
-        </div>
-        <aside className="mission-card">
-          <div className="mission-top">
-            <span className="mission-label">
-              <Flag size={15} />
-              PRIMEIRO A ACERTAR
-            </span>
-            <span className="difficulty-badge">
-              {DIFFICULTY[room.difficulty]}
-            </span>
-          </div>
-          <h3>
-            {copy.heading.split("|").map((line, i) => (
-              <span className="mission-heading-line" key={line}>
-                {line}
-                {i === 0 && <br />}
-              </span>
-            ))}
-          </h3>
-          <p className="mission-description">{copy.description}</p>
-          <div className="metrics">
-            <div>
-              <span>
-                <Clock3 size={13} />
-                Tempo
-              </span>
-              <strong>
-                {String(Math.floor(seconds / 60)).padStart(2, "0")}:
-                {String(seconds % 60).padStart(2, "0")}
-              </strong>
-            </div>
-            <div>
-              <span>{copy.metric}</span>
-              <strong className="cost-value">
-                {metric}
-                <small>{copy.unit}</small>
-              </strong>
-            </div>
-          </div>
-          <div className="solution-status">
-            <span>
-              {room.mode === "color" ? "ESCOLHA SUA COR" : "SUA ESTRATÉGIA"}
-            </span>
-            {room.mode === "color" ? (
-              <div className="palette">
-                {PALETTE.map((c, i) => (
-                  <button
-                    key={c}
-                    style={{ background: c }}
-                    aria-label={`Usar cor ${i + 1}`}
-                    aria-pressed={brush === i}
-                    className={brush === i ? "picked" : ""}
-                    onClick={() => setBrush(i)}
-                  >
-                    {brush === i && <Check size={16} />}
-                  </button>
-                ))}
-              </div>
-            ) : isRouteMode(room.mode) ? (
-              <div className="path-chips">
-                {path.map((id, i) => (
-                  <span key={`${id}-${i}`}>
-                    {i > 0 && <ArrowRight size={11} />}
-                    <b className={i === path.length - 1 ? "current" : ""}>
-                      {id}
-                    </b>
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="tree-status">
-                {selected.length} de {graph.nodes.length - 1} arestas
-                selecionadas
-              </p>
-            )}
-          </div>
-          <button
-            className="button primary validate-button"
-            disabled={locked}
-            onClick={() => void submit()}
-          >
-            {busy ? (
-              <Loader2 className="spin" size={16} />
-            ) : (
-              <CheckCheck size={17} />
-            )}
-            Enviar solução
-            <ArrowRight size={16} />
-          </button>
-          <p className="duel-fairness">
-            <ShieldCheck size={12} />
-            Tempo e pontos calculados pelo servidor.
-          </p>
-        </aside>
-      </div>
-      {room.startsAt && clock < room.startsAt && (
-        <div className="duel-countdown" role="status">
-          <span>O duelo começa em</span>
-          <strong>{Math.ceil((room.startsAt - clock) / 1000)}</strong>
-        </div>
-      )}
       {error && (
         <div className="feedback error" role="alert">
           {error}
@@ -763,12 +675,201 @@ export default function DuelPage({
           {status}
         </div>
       )}
-      <div className="arena-footer">
-        <span>Sem dicas no duelo. Mesma semente e condições para os dois.</span>
-        <button className="text-button" onClick={leave}>
-          Sair da sala
-        </button>
-      </div>
+      <RoomPanel
+        room={room}
+        busy={busy}
+        onAction={action}
+        onLeave={() => void leave()}
+        onCopy={() => void copyInvite()}
+      />
+      {copied && (
+        <p role="status" className="room-invite-copied">
+          Convite copiado. O mesmo link vale para todas as rodadas.
+        </p>
+      )}
+      {room.status === "waiting" && (
+        <div className="room-ready-note">
+          <Users size={22} />
+          <p>
+            {room.members.length < 2
+              ? "Compartilhe o convite. Você precisa de pelo menos mais um jogador."
+              : "Todos na sala. O anfitrião pode iniciar a rodada."}
+          </p>
+        </div>
+      )}
+      {room.status === "playing" && graph && copy && (
+        <>
+          <div className="round-progress">
+            <span>
+              RODADA {room.roundNumber} ·{" "}
+              {MODES.find((mode) => mode.id === room.mode)?.title}
+            </span>
+            <strong>
+              {room.entries.filter((e) => e.status !== "pending").length}/
+              {room.entries.length} encerraram
+            </strong>
+            <span>
+              <Clock3 size={15} />
+              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}{" "}
+              restantes
+            </span>
+          </div>
+          {!own && (
+            <p className="feedback info">
+              Você entrou durante a rodada e está assistindo. A próxima terá sua
+              participação.
+            </p>
+          )}
+          {own && own.status !== "pending" && (
+            <p className="feedback success" role="status">
+              {own.status === "solved"
+                ? "Solução correta registrada."
+                : "Sua participação foi encerrada."}{" "}
+              Aguarde os demais ou o fim do tempo. O vencedor ainda não foi
+              decidido.
+            </p>
+          )}
+          <div className="arena-grid">
+            <div className="graph-card">
+              <div className="graph-card-header">
+                <Swords size={17} />
+                <h3>{MODES.find((m) => m.id === room.mode)?.title}</h3>
+                <span className="algorithm-label">
+                  RODADA {room.roundNumber}
+                </span>
+                <span className="duel-sync">Atualiza a cada segundo</span>
+              </div>
+              <GraphBoard
+                key={room.roundId!}
+                graph={graph}
+                mode={room.mode}
+                path={path}
+                selected={selected}
+                colors={colors}
+                solved={locked}
+                onNode={onNode}
+                onEdge={onEdge}
+                onUndo={undo}
+                onReset={() => {
+                  if (!locked) {
+                    setPath(["A"]);
+                    setSelected([]);
+                    setColors({});
+                    setColorHistory([]);
+                  }
+                }}
+              />
+            </div>
+            <aside className="mission-card">
+              <div className="mission-top">
+                <span className="mission-label">
+                  <Flag size={15} />
+                  CONCLUA ANTES DO PRAZO
+                </span>
+                <span className="difficulty-badge">
+                  {DIFFICULTY[room.difficulty]}
+                </span>
+              </div>
+              <h3>
+                {copy.heading.split("|").map((line, i) => (
+                  <span className="mission-heading-line" key={line}>
+                    {line}
+                    {i === 0 && <br />}
+                  </span>
+                ))}
+              </h3>
+              <p className="mission-description">{copy.description}</p>
+              <div className="metrics">
+                <div>
+                  <span>
+                    <Clock3 size={13} />
+                    Tempo restante
+                  </span>
+                  <strong>
+                    {String(Math.floor(seconds / 60)).padStart(2, "0")}:
+                    {String(seconds % 60).padStart(2, "0")}
+                  </strong>
+                </div>
+                <div>
+                  <span>{copy.metric}</span>
+                  <strong className="cost-value">
+                    {metric}
+                    <small>{copy.unit}</small>
+                  </strong>
+                </div>
+              </div>
+              <div className="solution-status">
+                <span>
+                  {room.mode === "color" ? "ESCOLHA SUA COR" : "SUA ESTRATÉGIA"}
+                </span>
+                {room.mode === "color" ? (
+                  <div className="palette">
+                    {PALETTE.map((c, i) => (
+                      <button
+                        key={c}
+                        style={{ background: c }}
+                        aria-label={`Usar cor ${i + 1}`}
+                        aria-pressed={brush === i}
+                        className={brush === i ? "picked" : ""}
+                        onClick={() => setBrush(i)}
+                      >
+                        {brush === i && <Check size={16} />}
+                      </button>
+                    ))}
+                  </div>
+                ) : isRouteMode(room.mode) ? (
+                  <div className="path-chips">
+                    {path.map((id, i) => (
+                      <span key={`${id}-${i}`}>
+                        {i > 0 && <ArrowRight size={11} />}
+                        <b className={i === path.length - 1 ? "current" : ""}>
+                          {id}
+                        </b>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="tree-status">
+                    {selected.length} de {graph.nodes.length - 1} arestas
+                    selecionadas
+                  </p>
+                )}
+              </div>
+              <button
+                className="button primary validate-button"
+                disabled={locked}
+                onClick={() => void submit()}
+              >
+                {busy ? (
+                  <Loader2 className="spin" size={16} />
+                ) : (
+                  <CheckCheck size={17} />
+                )}
+                Enviar solução
+                <ArrowRight size={16} />
+              </button>
+              <button
+                className="text-button"
+                disabled={locked}
+                onClick={() => void giveUp()}
+              >
+                Encerrar minha participação
+              </button>
+              <p className="duel-fairness">
+                <ShieldCheck size={12} />
+                Tempo e pontos calculados pelo servidor.
+              </p>
+            </aside>
+          </div>
+
+          {room.startsAt && clock < room.startsAt && (
+            <div className="duel-countdown" role="status">
+              <span>A rodada começa em</span>
+              <strong>{Math.ceil((room.startsAt - clock) / 1000)}</strong>
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

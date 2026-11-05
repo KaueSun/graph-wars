@@ -1,14 +1,14 @@
 # Graph Wars
 
-Jogo de Teoria dos Grafos em português: seis modos, duelos privados 1v1, convidados, perfis com nomes repetidos e ranking. Next.js, TypeScript, Tailwind, SVG, Auth.js e Turso/libSQL. Preparado para Vercel com servidor Node; não exige Cloudflare Workers nem D1.
+Jogo de Teoria dos Grafos em português: seis modos, salas privadas para 2–8 jogadores, convidados, perfis com nomes repetidos e ranking. Next.js, TypeScript, Tailwind, SVG, Auth.js e Turso/libSQL. Preparado para Vercel com servidor Node; não exige Cloudflare Workers nem D1.
 
 ## Publicar na Vercel
 
 1. Crie um banco [Turso](https://docs.turso.tech/sdk/ts/quickstart) e obtenha a URL e um token com permissão de escrita. Todas as instâncias do jogo precisam usar o mesmo banco remoto.
-2. Importe `KaueSun/graph-wars` na Vercel. O arquivo `vercel.json` configura instalação e build.
+2. Importe `KaueSun/graph-wars` na Vercel. O arquivo `vercel.json` configura instalação, build e funções em São Paulo (`gru1`), próximas do banco utilizado nesta instalação. Ao mudar o banco de região, ajuste também essa configuração.
 3. Configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` nas variáveis de ambiente da Vercel, nos ambientes desejados. Não use SQLite em arquivo na Vercel: o armazenamento local não é compartilhado nem persistente entre funções.
 4. Em uma máquina de confiança, configure essas mesmas variáveis e execute `npm ci` e `npm run db:migrate`. As migrações são incrementais e transacionais; repetir o comando não apaga dados. Execute a migração antes da primeira publicação. O build não altera o banco.
-5. Publique. Para testar: dois navegadores ou dispositivos, **Duelo**, criar sala como convidado e compartilhar o convite. Abas normais no mesmo navegador compartilham a identidade; use janela anônima para o segundo jogador.
+5. Publique. Para testar: dois navegadores ou dispositivos, **Salas**, criar sala como convidado e compartilhar o convite. Abas normais no mesmo navegador compartilham a identidade; use janela anônima para outro jogador. O anfitrião inicia a rodada quando houver pelo menos dois participantes.
 
 O solo funciona sem banco. Convidados online, perfis e ranking exigem banco configurado e migrado. Uma implantação sem essas variáveis não oferece multiplayer operacional. Não há sincronização automática dos dados da instalação anterior no Sites; o banco Turso começa vazio. O endereço antigo permanece na versão anterior até uma migração/publicação própria.
 
@@ -48,7 +48,18 @@ Solo normal usa novas sementes por rodada; diários usam data de São Paulo e du
 
 ## Interface e desempenho
 
-Lobby de missões, grafo arrastável com teclado/toque, zoom, campo ampliável com rolagem, indicadores de custo e cronômetro. Telas secundárias carregam sob demanda. As salas consultam o servidor a cada segundo durante a partida, a cada dois segundos na espera e a cada dez segundos com a aba oculta. Não há dependência de WebSocket persistente em funções Vercel.
+### Salas persistentes e revanches
+
+- O mesmo código e os participantes permanecem após o resultado. O anfitrião inicia cada rodada ou revanche, com nova semente e placar zerado. A sala dura até 24 horas; sair dela é uma ação explícita.
+- Capacidade configurável de 2 a 8 pessoas e prazo de 30 a 900 segundos (padrão: 180). A contagem de três segundos precede o início. Configurações alteradas durante a partida valem para a próxima rodada; semente, modo, dificuldade e prazo atuais são imutáveis.
+- Soluções corretas encerram somente a participação de quem enviou. O resultado é decidido quando todos encerram ou no prazo final. O servidor compara pontuação e depois tempo em milissegundos; igualdade exata dá empate. Quem não conclui no prazo fica sem pontos. O ranking só recebe o vencedor após o resultado definitivo, uma vez por rodada.
+- Entradas durante a rodada são de espectadores, que participam da próxima. Quem sai sem concluir encerra sua participação, sem travar os demais. Uma solução já registrada permanece no resultado se seu autor sair.
+- Só o anfitrião altera configurações, inicia rodadas e bane membros. O banimento vale para a identidade naquela sala, impede leitura, chat e reentrada, e desclassifica a participação se a rodada ainda estiver em andamento. Convidados são identificados pela sessão do navegador. Ao sair, o anfitrião transfere a sala ao membro ativo mais antigo; uma sala vazia expira.
+- Chat restrito a membros, sem HTML executável. Até 280 caracteres por mensagem, intervalo de 1,5 segundo entre envios por jogador, últimas 50 mensagens e validade de duas horas. O conteúdo expirado deixa de ser retornado; a remoção física é feita oportunisticamente ao criar salas ou enviar mensagens.
+
+Atualizações desta versão exigem aplicar `npm run db:migrate` **antes** do deploy. A migração adiciona tabelas sem apagar perfis ou vitórias anteriores. Convites anteriores ainda válidos são trazidos para o novo lobby, mantendo os participantes e o código; uma rodada que estava em andamento precisa ser iniciada novamente após recarregar a página.
+
+Lobby de missões, grafo arrastável com teclado/toque, zoom, campo ampliável com rolagem, indicadores de custo e cronômetro. Telas secundárias carregam sob demanda. As salas consultam o servidor a cada segundo durante a partida, a cada dois segundos na espera e no resultado e a cada dez segundos com a aba oculta. Não há dependência de WebSocket persistente em funções Vercel.
 
 Fontes e ilustrações são locais; efeitos sonoros opcionais começam desligados; animações respeitam movimento reduzido. Histórico e XP solo ficam no navegador. O ranking e as vitórias de duelos são persistidos pelo servidor. Nomes iguais são permitidos; identidade e autorização usam IDs, nunca o nome.
 
@@ -66,8 +77,8 @@ npm run typecheck
 npm run build
 ```
 
-Para incluir a integração, mantenha o servidor local com banco migrado em execução e defina `GRAPH_WARS_TEST_URL=http://127.0.0.1:3000` antes de `npm test`. Nunca rode esse teste contra o banco de produção: ele cria convidados e partidas.
+Para incluir a integração, mantenha o servidor local com banco migrado em execução e defina `GRAPH_WARS_TEST_URL=http://127.0.0.1:3001` e `GRAPH_WARS_TEST_DATABASE_URL=file:./work/persistent-rooms-test.db` antes de `npm test`. O servidor deve usar esse mesmo banco local em `TURSO_DATABASE_URL`. Nunca use o banco de produção: o teste cria convidados e partidas e avança prazos diretamente no banco isolado.
 
-Os testes cobrem algoritmos independentes, 1.800 amostras de variedade em todos os modos/níveis, 900 desafios de percursos, IDs distintos com nomes iguais, proteção de origem, autorização das salas, pontuação do servidor e um único vencedor em envios simultâneos.
+Os testes cobrem algoritmos independentes, 1.800 amostras de variedade em todos os modos/níveis, 900 desafios de percursos, IDs distintos com nomes iguais, proteção de origem, autorização das salas, pontuação do servidor, revanches, concorrência de entrada e envio, prazos, banimento, transferência de anfitrião, limites do chat e preservação de dados na migração. O resultado de cada rodada é contabilizado uma única vez; empates exatos não concedem uma vitória no ranking.
 
-Torneios online com várias rodadas, matchmaking e sincronização do histórico solo entre dispositivos continuam como próximos incrementos. Hoje o multiplayer oferece salas privadas de uma rodada.
+Torneios com chaves, matchmaking público e sincronização do histórico solo entre dispositivos continuam como próximos incrementos. As salas já suportam várias rodadas com revanche, administração do anfitrião e chat temporário.

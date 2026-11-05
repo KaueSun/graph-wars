@@ -142,7 +142,7 @@ export default function GameLobby({
             </button>
           </div>
           <span className="lobby-free">
-            <i />6 MODOS <b>/</b> SOLO & 1V1 <b>/</b> SEM CADASTRO
+            <i />6 MODOS <b>/</b> SOLO & MULTIPLAYER <b>/</b> SEM CADASTRO
           </span>
         </div>
         <div className="lobby-art">

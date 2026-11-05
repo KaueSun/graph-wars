@@ -30,6 +30,25 @@ export type RoomState = {
   winnerScore: number | null;
   finishedAt: number | null;
   mistakes: number;
+  ownId: string;
+  revision: number;
+  maxPlayers: number;
+  roundSeconds: number;
+  nextSettings: import("./room-rules").RoomSettings;
+  roundId: string | null;
+  roundNumber: number;
+  deadline: number | null;
+  winnerId: string | null;
+  winnerName: string | null;
+  members: { id: string; name: string; host: boolean }[];
+  entries: import("./room-rules").RoundEntry[];
+  messages: {
+    id: string;
+    playerId: string;
+    name: string;
+    text: string;
+    createdAt: number;
+  }[];
 };
 export function parseSolution(input: unknown): Solution {
   if (!input || typeof input !== "object") throw new Error("Solução inválida.");
@@ -48,10 +67,10 @@ export function parseSolution(input: unknown): Solution {
     throw new Error("Solução inválida.");
   const entries = Object.entries(data.colors);
   if (
-    entries.length > 11 ||
+    entries.length > 14 ||
     entries.some(
       ([k, v]) =>
-        !/^[A-K]$/.test(k) ||
+        !/^[A-N]$/.test(k) ||
         !Number.isInteger(v) ||
         Number(v) < 0 ||
         Number(v) > 4,

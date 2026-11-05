@@ -63,7 +63,7 @@ export default function GameHeader({
             onClick={() => onNavigate("duel")}
           >
             <Swords size={15} />
-            DUELO
+            SALAS
           </button>
           <button
             className={page === "daily" ? "selected" : ""}
