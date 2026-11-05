@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Graph Wars — Pense. Conecte. Conquiste.",
   description:
-    "Domine a Teoria dos Grafos em desafios interativos de caminho mínimo, árvore geradora mínima e coloração.",
+    "Seis modos de Teoria dos Grafos, duelos por convite e login opcional. Jogue como convidado ou conecte sua conta ChatGPT.",
 };
 export default function Layout({
   children,

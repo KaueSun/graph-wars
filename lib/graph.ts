@@ -1,4 +1,4 @@
-export type Mode = "path" | "tree" | "color";
+export type Mode = "path" | "tree" | "color" | "euler" | "hamilton" | "maze";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type Vertex = { id: string; x: number; y: number };
 export type Edge = { id: string; a: string; b: string; weight: number };
@@ -8,6 +8,8 @@ export type Graph = {
   start: string;
   end: string;
   seed: string;
+  blocked?: string[];
+  checkpoint?: string;
 };
 export type Validation = { valid: boolean; message: string; optimum: number };
 

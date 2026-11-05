@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1793888110538,
+      "tag": "0000_tearful_barracuda",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1793889268384,
+      "tag": "0001_free_eternity",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1793889652003,
+      "tag": "0002_nappy_the_call",
+      "breakpoints": true
+    }
+  ]
+}

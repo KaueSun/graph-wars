@@ -2,6 +2,8 @@
 import { useRef, useState } from "react";
 import { Maximize2, Minus, Plus, RotateCcw, Undo2 } from "lucide-react";
 import { edgeBetween, type Graph, type Mode, type Vertex } from "@/lib/graph";
+import { hasWeights, isRouteMode } from "@/lib/challenges";
+import { MODES } from "./modes";
 
 export const PALETTE = ["#8b5cf6", "#f59e0b", "#25b5a1", "#ec668e", "#3d8fe8"];
 type Props = {
@@ -37,10 +39,9 @@ export default function GraphBoard({
     y: number;
     moved: boolean;
   } | null>(null);
-  const selectedIds =
-    mode === "path"
-      ? path.slice(1).map((id, i) => edgeBetween(graph, path[i], id)?.id)
-      : selected;
+  const selectedIds = isRouteMode(mode)
+    ? path.slice(1).map((id, i) => edgeBetween(graph, path[i], id)?.id)
+    : selected;
   const node = (id: string) => positions.find((n) => n.id === id)!;
   function move(event: React.PointerEvent<SVGGElement>) {
     if (!drag.current) return;
@@ -82,7 +83,7 @@ export default function GraphBoard({
       <svg
         className="graph-svg"
         viewBox="0 0 860 440"
-        aria-label={`Grafo interativo para ${mode === "path" ? "caminho mínimo" : mode === "tree" ? "árvore mínima" : "coloração"}`}
+        aria-label={`Grafo interativo para ${MODES.find((m) => m.id === mode)?.title}`}
       >
         <defs>
           <pattern
@@ -112,6 +113,10 @@ export default function GraphBoard({
             const a = node(edge.a),
               b = node(edge.b);
             const active = selectedIds.includes(edge.id);
+            const blocked =
+              mode === "maze" &&
+              (graph.blocked?.includes(edge.a) ||
+                graph.blocked?.includes(edge.b));
             const conflict =
               mode === "color" &&
               colors[edge.a] !== undefined &&
@@ -121,10 +126,10 @@ export default function GraphBoard({
             return (
               <g
                 key={edge.id}
-                className={`graph-edge ${active ? "selected" : ""} ${conflict ? "conflict" : ""}`}
+                className={`graph-edge ${active ? "selected" : ""} ${conflict ? "conflict" : ""} ${blocked ? "blocked" : ""}`}
                 tabIndex={mode === "color" ? -1 : 0}
                 role={mode === "color" ? undefined : "button"}
-                aria-label={`Aresta ${edge.a}–${edge.b}, peso ${edge.weight}${active ? ", selecionada" : ""}`}
+                aria-label={`Aresta ${edge.a}–${edge.b}${hasWeights(mode) ? `, peso ${edge.weight}` : ""}${active ? ", selecionada" : ""}`}
                 aria-pressed={active}
                 onClick={() => !solved && onEdge(edge.id)}
                 onKeyDown={(e) => {
@@ -148,7 +153,7 @@ export default function GraphBoard({
                   y2={b.y}
                   className="edge-line"
                 />
-                {mode !== "color" && (
+                {hasWeights(mode) && (
                   <g>
                     <rect
                       x={mx - 13}
@@ -167,18 +172,18 @@ export default function GraphBoard({
             );
           })}
           {positions.map((n) => {
-            const start = mode === "path" && n.id === graph.start,
-              end = mode === "path" && n.id === graph.end;
-            const active =
-              mode === "path"
-                ? path.includes(n.id)
-                : mode === "tree"
-                  ? graph.edges.some(
-                      (e) =>
-                        selected.includes(e.id) &&
-                        (e.a === n.id || e.b === n.id),
-                    )
-                  : colors[n.id] !== undefined;
+            const start = isRouteMode(mode) && n.id === graph.start,
+              end = isRouteMode(mode) && n.id === graph.end;
+            const blocked = mode === "maze" && graph.blocked?.includes(n.id);
+            const checkpoint = mode === "maze" && n.id === graph.checkpoint;
+            const active = isRouteMode(mode)
+              ? path.includes(n.id)
+              : mode === "tree"
+                ? graph.edges.some(
+                    (e) =>
+                      selected.includes(e.id) && (e.a === n.id || e.b === n.id),
+                  )
+                : colors[n.id] !== undefined;
             const fill =
               mode === "color" && colors[n.id] !== undefined
                 ? PALETTE[colors[n.id]]
@@ -186,11 +191,11 @@ export default function GraphBoard({
             return (
               <g
                 key={n.id}
-                className={`graph-node ${active ? "active" : ""} ${start ? "start" : ""} ${end ? "end" : ""}`}
+                className={`graph-node ${active ? "active" : ""} ${start ? "start" : ""} ${end ? "end" : ""} ${blocked ? "blocked" : ""} ${isRouteMode(mode) && path.at(-1) === n.id ? "current-position" : ""}`}
                 style={{ "--node-color": fill } as React.CSSProperties}
                 role="button"
                 tabIndex={0}
-                aria-label={`Vértice ${n.id}${start ? ", início" : end ? ", destino" : ""}${mode === "color" && colors[n.id] !== undefined ? `, cor ${colors[n.id] + 1}` : ""}`}
+                aria-label={`Vértice ${n.id}${start ? ", início" : end ? ", destino" : ""}${blocked ? ", bloqueado" : ""}${checkpoint ? ", chave" : ""}${mode === "color" && colors[n.id] !== undefined ? `, cor ${colors[n.id] + 1}` : ""}`}
                 onPointerDown={(e) => {
                   if (e.button !== 0) return;
                   drag.current = {
@@ -217,7 +222,7 @@ export default function GraphBoard({
                   }
                 }}
               >
-                <circle cx={n.x} cy={n.y} r="54" fill="transparent" />
+                <circle cx={n.x} cy={n.y} r="36" fill="transparent" />
                 {(start || end) && (
                   <circle cx={n.x} cy={n.y} r="36" className="node-halo" />
                 )}
@@ -231,9 +236,41 @@ export default function GraphBoard({
                 <text x={n.x} y={n.y + 6} className="node-letter">
                   {n.id}
                 </text>
+                {checkpoint && (
+                  <>
+                    <circle
+                      cx={n.x + 20}
+                      cy={n.y - 20}
+                      r="10"
+                      fill={path.includes(n.id) ? "#88b59f" : "#e2b86f"}
+                    />
+                    <text x={n.x} y={n.y + 48} className="node-caption">
+                      {path.includes(n.id) ? "COLETADA" : "CHAVE"}
+                    </text>
+                  </>
+                )}
+                {blocked && (
+                  <text x={n.x} y={n.y + 45} className="node-caption">
+                    BLOQUEADA
+                  </text>
+                )}
+                {mode === "maze" && path.at(-1) === n.id && (
+                  <circle
+                    cx={n.x - 20}
+                    cy={n.y - 20}
+                    r="8"
+                    fill="#e5b56a"
+                    stroke="white"
+                    strokeWidth="3"
+                  />
+                )}
                 {(start || end) && (
                   <text x={n.x} y={n.y + 57} className="node-caption">
-                    {start ? "INÍCIO" : "DESTINO"}
+                    {start && end
+                      ? "INÍCIO / FIM"
+                      : start
+                        ? "INÍCIO"
+                        : "DESTINO"}
                   </text>
                 )}
               </g>

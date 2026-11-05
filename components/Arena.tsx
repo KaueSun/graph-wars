@@ -31,7 +31,22 @@ import {
   Trophy,
   X,
   Zap,
+  UserRound,
 } from "lucide-react";
+import ProfilePage from "./ProfilePage";
+import { useAccount } from "./useAccount";
+import LearnPage from "./LearnPage";
+import SearchExplorer from "./SearchExplorer";
+import DuelPage from "./DuelPage";
+import OnlineRanking from "./OnlineRanking";
+import { MODES } from "./modes";
+import {
+  generateChallenge,
+  isRouteMode,
+  validateSolution,
+  solutionOptimum,
+  challengeCopy,
+} from "@/lib/challenges";
 import GraphBoard, { PALETTE } from "./GraphBoard";
 import {
   calculateScore,
@@ -51,32 +66,6 @@ import {
   type Mode,
 } from "@/lib/graph";
 
-const MODES = [
-  {
-    id: "path" as Mode,
-    title: "Caminho mínimo",
-    description: "Encontre a melhor rota.",
-    icon: Route,
-    tag: "DIJKSTRA",
-    color: "purple",
-  },
-  {
-    id: "tree" as Mode,
-    title: "Árvore mínima",
-    description: "Conecte. Economize. Vença.",
-    icon: GitBranch,
-    tag: "KRUSKAL",
-    color: "orange",
-  },
-  {
-    id: "color" as Mode,
-    title: "Coloração",
-    description: "Cores certas, zero conflitos.",
-    icon: Palette,
-    tag: "COLORAÇÃO",
-    color: "teal",
-  },
-];
 const DIFFICULTIES: Record<Difficulty, string> = {
   beginner: "Iniciante",
   intermediate: "Intermediário",
@@ -93,22 +82,40 @@ type RecordItem = {
   hints: number;
   mistakes: number;
 };
-type Page = "arena" | "daily" | "ranking" | "history" | "learn";
-type Modal = "help" | "online" | "profile" | "result" | "circuit" | null;
+type Page =
+  | "arena"
+  | "daily"
+  | "ranking"
+  | "history"
+  | "learn"
+  | "profile"
+  | "duel";
+type Modal = "help" | "online" | "result" | "circuit" | null;
 const STORAGE = "graph-wars-v1";
 const formatTime = (n: number) =>
   `${Math.floor(n / 60)
     .toString()
     .padStart(2, "0")}:${(n % 60).toString().padStart(2, "0")}`;
 
-export default function Arena() {
-  const [page, setPage] = useState<Page>("arena");
+export default function Arena({
+  authPaths,
+  initialView = "arena",
+}: {
+  initialView?: "profile" | "duel" | "arena";
+  authPaths: { signIn: string; signOut: string };
+}) {
+  const auth = useAccount();
+  const storageKey = auth.account
+    ? `${STORAGE}:${auth.account.userId}`
+    : STORAGE;
+  const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
+  const [page, setPage] = useState<Page>(initialView);
   const [mode, setMode] = useState<Mode>("path");
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
   const [seed, setSeed] = useState("first-contact");
   const graph = useMemo(
-    () => generateGraph(seed, difficulty),
-    [seed, difficulty],
+    () => generateChallenge(seed, difficulty, mode),
+    [seed, difficulty, mode],
   );
   const [path, setPath] = useState<string[]>(["A"]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -134,7 +141,6 @@ export default function Arena() {
   const [records, setRecords] = useState<RecordItem[]>([]);
   const [ready, setReady] = useState(false);
   const [name, setName] = useState("Explorador");
-  const [draftName, setDraftName] = useState("Explorador");
   const [circuit, setCircuit] = useState<{
     round: number;
     score: number;
@@ -146,11 +152,24 @@ export default function Arena() {
     useState<Difficulty>("beginner");
 
   useEffect(() => {
+    const view = new URLSearchParams(window.location.search).get("view");
+    if (view === "profile" || view === "duel") setPage(view);
+  }, []);
+  useEffect(() => {
+    if (auth.account) setName(auth.account.displayName);
+    else if (auth.guest) setName(auth.guest.displayName);
+  }, [auth.account?.displayName, auth.guest?.displayName]);
+  useEffect(() => {
+    if (auth.loading) return;
     setDay(dailySeed());
+    if (auth.account) setName(auth.account.displayName);
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE) || "null");
-      if (saved && typeof saved.name === "string")
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (auth.account) setName(auth.account.displayName);
+      else if (auth.guest) setName(auth.guest.displayName);
+      else if (saved && typeof saved.name === "string")
         setName(saved.name.slice(0, 24));
+      else setName("Explorador");
       if (saved && Array.isArray(saved.records))
         setRecords(
           saved.records.filter(
@@ -161,25 +180,29 @@ export default function Arena() {
               typeof r.seconds === "number" &&
               typeof r.date === "string" &&
               Number.isFinite(Date.parse(r.date)) &&
-              ["path", "tree", "color"].includes(r.mode) &&
+              MODES.some((m) => m.id === r.mode) &&
               Object.hasOwn(DIFFICULTIES, r.difficulty) &&
               typeof r.seed === "string" &&
               typeof r.id === "string",
           ),
         );
+      else setRecords([]);
     } catch {
+      setRecords([]);
+      if (!auth.account) setName("Explorador");
       /* Local storage is optional; play continues in memory. */
     }
     setReady(true);
-  }, []);
+    setLoadedStorageKey(storageKey);
+  }, [auth.loading, auth.account?.userId, auth.guest?.id]);
   useEffect(() => {
-    if (ready)
+    if (ready && loadedStorageKey === storageKey)
       try {
-        localStorage.setItem(STORAGE, JSON.stringify({ name, records }));
+        localStorage.setItem(storageKey, JSON.stringify({ name, records }));
       } catch {
         /* A private browser can deny persistence. */
       }
-  }, [name, records, ready]);
+  }, [name, records, ready, loadedStorageKey, storageKey]);
   useEffect(() => {
     if (!running || solved) return;
     const tick = () =>
@@ -202,7 +225,11 @@ export default function Arena() {
         ? graph.edges
             .filter((e) => selected.includes(e.id))
             .reduce((s, e) => s + e.weight, 0)
-        : new Set(Object.values(colors)).size;
+        : mode === "color"
+          ? new Set(Object.values(colors)).size
+          : mode === "hamilton"
+            ? new Set(path).size
+            : path.length - 1;
   const cycle = mode === "tree" && hasCycle(graph, selected);
   const conflicts =
     mode === "color"
@@ -210,15 +237,8 @@ export default function Arena() {
           (e) => colors[e.a] !== undefined && colors[e.a] === colors[e.b],
         ).length
       : 0;
-  const optimal = useMemo(
-    () =>
-      mode === "path"
-        ? shortestPath(graph).cost
-        : mode === "tree"
-          ? minimumSpanningTree(graph).cost
-          : chromaticSolution(graph).count,
-    [graph, mode],
-  );
+  const optimal = useMemo(() => solutionOptimum(graph, mode), [graph, mode]);
+  const copy = challengeCopy(mode, graph, optimal);
   const activePage = page === "arena" || page === "daily";
   const weekly = records.filter(
     (r) =>
@@ -296,14 +316,46 @@ export default function Arena() {
       if (path.length > 1) setPath(path.slice(0, -1));
       return;
     }
-    if (path.includes(id)) {
+    if (path.includes(id) && mode !== "euler" && mode !== "maze") {
       setFeedback({
         kind: "info",
         text: "Este vértice já está no caminho. Use Desfazer para voltar.",
       });
       return;
     }
-    if (!edgeBetween(graph, path.at(-1)!, id)) {
+    if (mode === "maze" && graph.blocked?.includes(id)) {
+      setFeedback({
+        kind: "error",
+        text: "Esta sala está bloqueada. Escolha outro caminho.",
+      });
+      return;
+    }
+    if (
+      mode === "maze" &&
+      id === graph.end &&
+      !path.includes(graph.checkpoint!)
+    ) {
+      setFeedback({
+        kind: "error",
+        text: `Pegue a chave em ${graph.checkpoint} antes de abrir a saída.`,
+      });
+      return;
+    }
+    const nextEdge = edgeBetween(graph, path.at(-1)!, id);
+    if (
+      mode === "euler" &&
+      nextEdge &&
+      path
+        .slice(1)
+        .some((n, i) => edgeBetween(graph, path[i], n)?.id === nextEdge.id)
+    ) {
+      setFeedback({
+        kind: "error",
+        text: "Esta aresta já foi percorrida. Desfaça uma jogada para mudar sua estratégia.",
+      });
+      return;
+    }
+    if (!nextEdge) {
       setFeedback({
         kind: "error",
         text: `Não existe uma aresta entre ${path.at(-1)} e ${id}. Escolha um vizinho conectado.`,
@@ -343,7 +395,7 @@ export default function Arena() {
   function undo() {
     if (solved) return;
     setFeedback(null);
-    if (mode === "path") setPath((p) => (p.length > 1 ? p.slice(0, -1) : p));
+    if (isRouteMode(mode)) setPath((p) => (p.length > 1 ? p.slice(0, -1) : p));
     else if (mode === "tree") setSelected((p) => p.slice(0, -1));
     else if (colorHistory.length) {
       setColors(colorHistory.at(-1)!);
@@ -356,12 +408,7 @@ export default function Arena() {
       return;
     }
     begin();
-    const result =
-      mode === "path"
-        ? validatePath(graph, path)
-        : mode === "tree"
-          ? validateTree(graph, selected)
-          : validateColoring(graph, colors);
+    const result = validateSolution(graph, mode, path, selected, colors);
     if (!result.valid) {
       setMistakes((x) => x + 1);
       setFeedback({ kind: "error", text: result.message });
@@ -405,12 +452,7 @@ export default function Arena() {
     if (!hintOpen && hints === 0) setHints(1);
     setHintOpen(!hintOpen);
   }
-  const hint =
-    mode === "path"
-      ? `O menor caminho nem sempre usa menos arestas. Some os pesos de cada rota. Comece comparando as saídas de ${graph.start} e mantenha o menor custo conhecido até cada vértice.`
-      : mode === "tree"
-        ? `Você precisa de ${graph.nodes.length - 1} arestas. Considere as de menor peso primeiro e pule qualquer ligação que feche um ciclo.`
-        : `Este grafo pode ser colorido com ${optimal} cores. Comece pelos vértices com mais vizinhos e reserve cores diferentes para os vértices de cada triângulo.`;
+  const hint = copy.hint;
   function nextAfterResult() {
     if (circuit && circuit.round < 2) {
       const round = circuit.round + 1;
@@ -462,10 +504,12 @@ export default function Arena() {
             <Flame size={18} />
             Desafio diário<span className="small-badge">1</span>
           </button>
-          <button className="nav-item" onClick={() => setModal("online")}>
+          <button
+            className={page === "duel" ? "nav-item active" : "nav-item"}
+            onClick={() => navigate("duel")}
+          >
             <Swords size={18} />
             Duelo 1v1
-            <LockKeyhole size={12} className="nav-lock" />
           </button>
           <button className="nav-item" onClick={() => setModal("circuit")}>
             <Trophy size={18} />
@@ -494,6 +538,13 @@ export default function Arena() {
           >
             <BookOpen size={18} />
             Aprender
+          </button>
+          <button
+            className={page === "profile" ? "nav-item active" : "nav-item"}
+            onClick={() => navigate("profile")}
+          >
+            <UserRound size={18} />
+            Perfil
           </button>
         </nav>
         <div className="sidebar-bottom">
@@ -541,7 +592,11 @@ export default function Arena() {
                     ? "Ranking semanal"
                     : page === "history"
                       ? "Histórico"
-                      : "Aprender"}
+                      : page === "profile"
+                        ? "Perfil"
+                        : page === "duel"
+                          ? "Duelo 1v1"
+                          : "Aprender"}
             </strong>
           </div>
           <div className="topbar-right">
@@ -552,15 +607,17 @@ export default function Arena() {
             <span className="topbar-divider" />
             <button
               className="profile-button"
-              onClick={() => {
-                setDraftName(name);
-                setModal("profile");
-              }}
+              onClick={() => navigate("profile")}
+              aria-label="Abrir meu perfil"
             >
               <span className="avatar">{name.slice(0, 2).toUpperCase()}</span>
               <span>
                 {name}
-                <small>Nível {level}</small>
+                <small>
+                  {auth.account
+                    ? `Nível ${level} · Conectado`
+                    : "Modo convidado"}
+                </small>
               </span>
               <ChevronRight size={14} />
             </button>
@@ -581,7 +638,11 @@ export default function Arena() {
                       ? "Cada conexão conta."
                       : page === "learn"
                         ? "Grandes ideias. Conexões simples."
-                        : "Sua próxima jogada começa aqui."}
+                        : page === "profile"
+                          ? "Sua mente. Sua identidade."
+                          : page === "duel"
+                            ? "A próxima jogada tem um rival."
+                            : "Sua próxima jogada começa aqui."}
               </h1>
               <p>
                 {page === "arena"
@@ -589,10 +650,14 @@ export default function Arena() {
                   : page === "daily"
                     ? "A mesma semente para todos. Uma solução para você encontrar."
                     : page === "ranking"
-                      ? "Acompanhe seus melhores resultados desta semana neste navegador."
+                      ? "Dispute, some pontos e acompanhe sua posição na arena."
                       : page === "history"
                         ? "Revisite suas conquistas e acompanhe sua evolução."
-                        : "Aprenda os conceitos enquanto coloca sua estratégia em prática."}
+                        : page === "profile"
+                          ? "Um nome para a arena. Uma identidade que é só sua."
+                          : page === "duel"
+                            ? "Crie uma sala, compartilhe o convite e dispute com ou sem login."
+                            : "Aprenda os conceitos enquanto coloca sua estratégia em prática."}
               </p>
             </div>
             {activePage && (
@@ -606,7 +671,31 @@ export default function Arena() {
               </button>
             )}
           </div>
-          {activePage ? (
+          {page === "duel" ? (
+            <DuelPage
+              account={auth.account}
+              guest={auth.guest}
+              loading={auth.loading}
+              startGuest={auth.startGuest}
+              signInPath={authPaths.signIn}
+            />
+          ) : page === "profile" ? (
+            <ProfilePage
+              account={auth.account}
+              guest={auth.guest}
+              startGuest={auth.startGuest}
+              onGuestPlay={() => navigate("arena")}
+              loading={auth.loading}
+              error={auth.error}
+              saveName={auth.saveName}
+              reload={auth.reload}
+              signInPath={authPaths.signIn}
+              signOutPath={authPaths.signOut}
+              totalXP={totalXP}
+              wins={records.length}
+              onSaved={setName}
+            />
+          ) : activePage ? (
             <>
               <section className="hero-banner">
                 <div className="hero-content">
@@ -636,7 +725,7 @@ export default function Arena() {
                   </p>
                   <div className="hero-bottom">
                     <span>
-                      <i />3 modos para dominar
+                      <i />6 modos para dominar
                     </span>
                     <span>
                       Infinitas conexões para explorar
@@ -717,7 +806,7 @@ export default function Arena() {
               <section className="modes-section" aria-label="Modos de jogo">
                 <div className="section-heading">
                   <h2>
-                    Escolha seu desafio <span>01 — 03</span>
+                    Escolha seu desafio <span>01 — 06</span>
                   </h2>
                   <span className="section-note">
                     <span className="status-dot" /> Aprenda jogando
@@ -806,7 +895,7 @@ export default function Arena() {
                     />
                     <div className="graph-instruction">
                       <span className="mouse-icon">↖</span>
-                      {mode === "path"
+                      {isRouteMode(mode)
                         ? "Clique nos vértices ou arestas para traçar seu caminho."
                         : mode === "tree"
                           ? "Clique nas arestas para conectar todos os vértices."
@@ -825,30 +914,14 @@ export default function Arena() {
                       </span>
                     </div>
                     <h3>
-                      {mode === "path" ? (
-                        <>
-                          De <span>A</span> até <span>G</span>.<br />
-                          Pelo menor custo.
-                        </>
-                      ) : mode === "tree" ? (
-                        <>
-                          Uma rede completa.
-                          <br />O menor custo.
-                        </>
-                      ) : (
-                        <>
-                          Vizinhos diferentes.
-                          <br />O mínimo de cores.
-                        </>
-                      )}
+                      {copy.heading.split("|").map((line, i) => (
+                        <span className="mission-heading-line" key={line}>
+                          {line}
+                          {i === 0 && <br />}
+                        </span>
+                      ))}
                     </h3>
-                    <p className="mission-description">
-                      {mode === "path"
-                        ? "Encontre o caminho de menor peso entre os vértices de início e destino."
-                        : mode === "tree"
-                          ? "Conecte todos os vértices sem criar ciclos e com a menor soma de pesos."
-                          : "Vértices conectados por uma aresta precisam ter cores diferentes."}
-                    </p>
+                    <p className="mission-description">{copy.description}</p>
                     <div className="metrics">
                       <div>
                         <span>
@@ -864,26 +937,26 @@ export default function Arena() {
                           ) : (
                             <Zap size={13} />
                           )}{" "}
-                          {mode === "color" ? "Cores usadas" : "Custo atual"}
+                          {copy.metric}
                         </span>
                         <strong className="cost-value">
                           {cost.toString().padStart(2, "0")}
-                          <small>{mode === "color" ? "cores" : "pts"}</small>
+                          <small>{copy.unit}</small>
                         </strong>
                       </div>
                     </div>
                     <div className="solution-status">
                       <span>
-                        {mode === "path"
+                        {isRouteMode(mode)
                           ? "SEU CAMINHO"
                           : mode === "tree"
                             ? "SUA REDE"
                             : "SUA PALETA"}
                       </span>
-                      {mode === "path" ? (
+                      {isRouteMode(mode) ? (
                         <div className="path-chips">
                           {path.map((n, i) => (
-                            <span key={n}>
+                            <span key={`${n}-${i}`}>
                               {i > 0 && <ArrowRight size={12} />}
                               <b
                                 className={
@@ -926,6 +999,14 @@ export default function Arena() {
                         </div>
                       )}
                     </div>
+                    {mode === "maze" && (
+                      <span className="maze-key-status">
+                        {path.includes(graph.checkpoint!)
+                          ? "Chave coletada ✓"
+                          : `Chave na sala ${graph.checkpoint}`}{" "}
+                        · Sala atual: {path.at(-1)}
+                      </span>
+                    )}
                     {mode === "color" && conflicts > 0 && (
                       <div className="inline-conflict">
                         {conflicts} {conflicts === 1 ? "conflito" : "conflitos"}{" "}
@@ -960,6 +1041,9 @@ export default function Arena() {
                     </button>
                   </aside>
                 </div>
+                {mode === "maze" && (
+                  <SearchExplorer key={`${seed}-${difficulty}`} graph={graph} />
+                )}
                 <div className="live-feedback" aria-live="polite">
                   {feedback && (
                     <div className={`feedback ${feedback.kind}`}>
@@ -1026,103 +1110,106 @@ export default function Arena() {
                 </button>
                 <button
                   className="future-card"
-                  onClick={() => setModal("online")}
+                  onClick={() => navigate("duel")}
                 >
                   <span className="future-icon">
                     <Swords size={24} />
                   </span>
                   <div>
-                    <span className="eyebrow-small">A PRÓXIMA CONEXÃO</span>
+                    <span className="eyebrow-small">SUA PRÓXIMA DISPUTA</span>
                     <h3>Dois jogadores. Um objetivo.</h3>
-                    <p>Duelos em tempo real estão a caminho.</p>
+                    <p>Convide alguém e jogue com ou sem login.</p>
                   </div>
-                  <span className="soon-badge">EM BREVE</span>
+                  <span className="soon-badge">JOGAR 1V1</span>
                 </button>
               </section>
             </>
           ) : page === "ranking" ? (
-            <section className="content-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>
-                    <Trophy size={21} />
-                    Ranking semanal
-                  </h2>
-                  <p>
-                    Semana de{" "}
-                    {new Date(`${weeklyKey()}T12:00:00`).toLocaleDateString(
-                      "pt-BR",
-                    )}{" "}
-                    · resultados locais
-                  </p>
+            <>
+              <OnlineRanking onPlay={() => navigate("duel")} />
+              <section className="content-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h2>
+                      <Trophy size={21} />
+                      Seus recordes solo
+                    </h2>
+                    <p>
+                      Semana de{" "}
+                      {new Date(`${weeklyKey()}T12:00:00`).toLocaleDateString(
+                        "pt-BR",
+                      )}{" "}
+                      · resultados locais
+                    </p>
+                  </div>
+                  <span className="local-tag">NESTE NAVEGADOR</span>
                 </div>
-                <span className="local-tag">NESTE NAVEGADOR</span>
-              </div>
-              <div className="stat-grid">
-                <Stat
-                  label="Pontos na semana"
-                  value={weekly
-                    .reduce((s, r) => s + r.score, 0)
-                    .toLocaleString("pt-BR")}
-                  icon={<Zap size={20} />}
-                />
-                <Stat
-                  label="Desafios concluídos"
-                  value={String(weekly.length)}
-                  icon={<Flag size={20} />}
-                />
-                <Stat
-                  label="Melhor pontuação"
-                  value={
-                    weekly.length
-                      ? String(Math.max(...weekly.map((r) => r.score)))
-                      : "—"
-                  }
-                  icon={<Crown size={20} />}
-                />
-              </div>
-              <h3 className="table-title">Seus recordes por modo</h3>
-              <div className="records-table">
-                {MODES.map((m, i) => {
-                  const best = weekly
-                    .filter((r) => r.mode === m.id)
-                    .sort((a, b) => b.score - a.score)[0];
-                  return (
-                    <div className="ranking-row" key={m.id}>
-                      <span className="rank-number">0{i + 1}</span>
-                      <span className={`mode-icon ${m.color}`}>
-                        <m.icon size={20} />
-                      </span>
-                      <div>
-                        <strong>{m.title}</strong>
-                        <small>
-                          {best
-                            ? DIFFICULTIES[best.difficulty]
-                            : "Pronto para o primeiro desafio?"}
-                        </small>
+                <div className="stat-grid">
+                  <Stat
+                    label="Pontos na semana"
+                    value={weekly
+                      .reduce((s, r) => s + r.score, 0)
+                      .toLocaleString("pt-BR")}
+                    icon={<Zap size={20} />}
+                  />
+                  <Stat
+                    label="Desafios concluídos"
+                    value={String(weekly.length)}
+                    icon={<Flag size={20} />}
+                  />
+                  <Stat
+                    label="Melhor pontuação"
+                    value={
+                      weekly.length
+                        ? String(Math.max(...weekly.map((r) => r.score)))
+                        : "—"
+                    }
+                    icon={<Crown size={20} />}
+                  />
+                </div>
+                <h3 className="table-title">Seus recordes por modo</h3>
+                <div className="records-table">
+                  {MODES.map((m, i) => {
+                    const best = weekly
+                      .filter((r) => r.mode === m.id)
+                      .sort((a, b) => b.score - a.score)[0];
+                    return (
+                      <div className="ranking-row" key={m.id}>
+                        <span className="rank-number">0{i + 1}</span>
+                        <span className={`mode-icon ${m.color}`}>
+                          <m.icon size={20} />
+                        </span>
+                        <div>
+                          <strong>{m.title}</strong>
+                          <small>
+                            {best
+                              ? DIFFICULTIES[best.difficulty]
+                              : "Pronto para o primeiro desafio?"}
+                          </small>
+                        </div>
+                        <span className="ranking-score">
+                          {best ? `${best.score} pts` : "—"}
+                        </span>
+                        <span className="ranking-time">
+                          {best ? formatTime(best.seconds) : "—"}
+                        </span>
                       </div>
-                      <span className="ranking-score">
-                        {best ? `${best.score} pts` : "—"}
-                      </span>
-                      <span className="ranking-time">
-                        {best ? formatTime(best.seconds) : "—"}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="panel-note">
-                Seu histórico é salvo neste navegador. O ranking global e as
-                temporadas chegarão com o multiplayer.
-              </p>
-              <button
-                className="button primary"
-                onClick={() => navigate("arena")}
-              >
-                Melhorar meus recordes
-                <ArrowRight size={16} />
-              </button>
-            </section>
+                    );
+                  })}
+                </div>
+                <p className="panel-note">
+                  Seu histórico é salvo neste navegador. O ranking global e as
+                  temporadas chegarão com o multiplayer.
+                </p>
+                <button
+                  className="button primary"
+                  onClick={() => navigate("arena")}
+                >
+                  Melhorar meus recordes
+                  <ArrowRight size={16} />
+                </button>
+              </section>
+            </>
           ) : page === "history" ? (
             <section className="content-panel">
               <div className="panel-heading">
@@ -1185,56 +1272,13 @@ export default function Arena() {
               )}
             </section>
           ) : (
-            <section className="learn-grid">
-              {MODES.map((m, i) => (
-                <article className="learn-card" key={m.id}>
-                  <span className={`mode-icon ${m.color}`}>
-                    <m.icon size={24} />
-                  </span>
-                  <span className="learn-index">0{i + 1}</span>
-                  <h2>{m.title}</h2>
-                  <p>
-                    {i === 0
-                      ? "Imagine ir de casa ao trabalho. Cada rua tem um custo. O melhor caminho é aquele com a menor soma, mesmo que passe por mais cruzamentos."
-                      : i === 1
-                        ? "Você precisa levar internet a todas as cidades. Cada cabo custa dinheiro. Conecte toda a rede sem criar voltas desnecessárias."
-                        : "Imagine organizar provas: matérias com alunos em comum não podem ter o mesmo horário. Cada cor é um horário e cada aresta é um conflito."}
-                  </p>
-                  <div className="learn-algorithm">
-                    <span>COMO PENSAR</span>
-                    <p>
-                      {i === 0
-                        ? "Dijkstra: comece com custo zero na origem. Visite o vértice de menor distância conhecida e atualize os custos dos seus vizinhos."
-                        : i === 1
-                          ? "Kruskal: ordene as arestas pelo menor peso. Adicione uma por vez, pulando qualquer aresta que forme um ciclo. Pare em n − 1 arestas."
-                          : "Comece pelos vértices com mais vizinhos. Atribua uma cor diferente das cores adjacentes e tente reutilizar as cores existentes."}
-                    </p>
-                  </div>
-                  <button
-                    className="button white"
-                    onClick={() => {
-                      setPage("arena");
-                      setCircuit(null);
-                      newRound(m.id, "beginner");
-                    }}
-                  >
-                    Experimentar na prática
-                    <ArrowRight size={16} />
-                  </button>
-                </article>
-              ))}
-              <div className="coming-modes">
-                <span>
-                  <Network size={19} />
-                  Mais conexões pela frente
-                </span>
-                <p>
-                  Labirintos com BFS e DFS · Caminhos eulerianos · Desafios
-                  hamiltonianos
-                </p>
-                <span className="soon-badge">PRÓXIMAS ETAPAS</span>
-              </div>
-            </section>
+            <LearnPage
+              onPlay={(nextMode) => {
+                setPage("arena");
+                setCircuit(null);
+                newRound(nextMode, "beginner");
+              }}
+            />
           )}
           <footer className="page-footer">
             <span>
@@ -1263,9 +1307,7 @@ export default function Arena() {
             aria-label={
               modal === "result"
                 ? "Resultado da partida"
-                : modal === "profile"
-                  ? "Perfil do jogador"
-                  : "Informações do jogo"
+                : "Informações do jogo"
             }
             onClick={(e) => e.stopPropagation()}
           >
@@ -1289,13 +1331,7 @@ export default function Arena() {
                     ? "Circuito conquistado!"
                     : "Estratégia vencedora."}
                 </h2>
-                <p>
-                  {mode === "path"
-                    ? "Você encontrou um caminho de custo mínimo."
-                    : mode === "tree"
-                      ? "Você construiu uma árvore geradora mínima."
-                      : "Você usou o menor número possível de cores."}
-                </p>
+                <p>{copy.result}</p>
                 <div className="result-score">
                   {resultScore.toLocaleString("pt-BR")}
                   <span>
@@ -1313,9 +1349,7 @@ export default function Arena() {
                     <strong>{formatTime(elapsed)}</strong>
                   </div>
                   <div>
-                    <span>
-                      {mode === "color" ? "Cores mínimas" : "Custo ótimo"}
-                    </span>
+                    <span>{copy.resultMetric}</span>
                     <strong>{optimal}</strong>
                   </div>
                   <div>
@@ -1424,8 +1458,8 @@ export default function Arena() {
                   </span>
                 </div>
                 <p className="panel-note">
-                  Esta versão já oferece três modos solo e circuitos locais.
-                  Partidas online ainda não estão disponíveis.
+                  Esta versão já oferece seis modos solo, login e circuitos
+                  locais. Partidas online ainda não estão disponíveis.
                 </p>
                 <button
                   className="button primary"
@@ -1437,7 +1471,7 @@ export default function Arena() {
                   <ArrowRight size={16} />
                 </button>
               </>
-            ) : modal === "circuit" ? (
+            ) : (
               <>
                 <span className="modal-icon">
                   <Trophy size={30} />
@@ -1452,7 +1486,7 @@ export default function Arena() {
                   coloração. Seus pontos se somam a cada rodada.
                 </p>
                 <div className="circuit-modes">
-                  {MODES.map((m, i) => (
+                  {MODES.slice(0, 3).map((m, i) => (
                     <span key={m.id}>
                       <b>0{i + 1}</b>
                       <m.icon size={20} />
@@ -1479,50 +1513,6 @@ export default function Arena() {
                   Iniciar circuito
                   <Play size={16} />
                 </button>
-              </>
-            ) : (
-              <>
-                <span className="modal-icon">
-                  <Network size={30} />
-                </span>
-                <h2>Uma mente. Sua identidade.</h2>
-                <p>Personalize o nome que aparece na sua arena.</p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setName(draftName.trim() || "Explorador");
-                    setModal(null);
-                  }}
-                >
-                  <label className="form-label">
-                    Nome do jogador
-                    <input
-                      value={draftName}
-                      onChange={(e) => setDraftName(e.target.value)}
-                      maxLength={24}
-                      placeholder="Seu nome"
-                      required
-                    />
-                  </label>
-                  <div className="result-details">
-                    <div>
-                      <span>Nível</span>
-                      <strong>{level}</strong>
-                    </div>
-                    <div>
-                      <span>XP total</span>
-                      <strong>{totalXP}</strong>
-                    </div>
-                    <div>
-                      <span>Conquistas</span>
-                      <strong>{records.length}</strong>
-                    </div>
-                  </div>
-                  <button type="submit" className="button primary">
-                    Salvar perfil
-                    <Check size={16} />
-                  </button>
-                </form>
               </>
             )}
           </div>
