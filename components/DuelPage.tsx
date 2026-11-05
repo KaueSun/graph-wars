@@ -285,6 +285,7 @@ export default function DuelPage({
     if (room.mode === "color") return;
     const e = graph.edges.find((e) => e.id === id)!;
     if (
+      room.mode !== "maze" &&
       path.length > 1 &&
       edgeBetween(graph, path.at(-2)!, path.at(-1)!)?.id === id
     ) {

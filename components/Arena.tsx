@@ -378,6 +378,7 @@ export default function Arena({
     const e = graph.edges.find((e) => e.id === id)!;
     const current = path.at(-1)!;
     if (
+      mode !== "maze" &&
       path.length > 1 &&
       edgeBetween(graph, path.at(-2)!, current)?.id === id
     ) {
