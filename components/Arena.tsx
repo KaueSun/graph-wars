@@ -106,7 +106,7 @@ export default function Arena({
   authPaths,
   initialView = "arena",
 }: {
-  initialView?: "profile" | "duel" | "arena";
+  initialView?: "profile" | "duel" | "arena" | "learn";
   authPaths: { signIn: string; signOut: string };
 }) {
   const auth = useAccount();
@@ -160,7 +160,8 @@ export default function Arena({
 
   useEffect(() => {
     const view = new URLSearchParams(window.location.search).get("view");
-    if (view === "profile" || view === "duel") setPage(view);
+    if (view === "profile" || view === "duel" || view === "learn")
+      setPage(view);
   }, []);
   useEffect(() => {
     if (auth.account) setName(auth.account.displayName);
@@ -506,9 +507,15 @@ export default function Arena({
     daily: ["MISSÃO DIÁRIA", "Um dia. Uma semente. Uma nova conquista."],
     ranking: ["HALL DA FAMA", "Faça sua estratégia entrar para a história."],
     history: ["REGISTRO DE BATALHAS", "Cada conexão conta uma história."],
-    learn: ["ARSENAL TÁTICO", "Conheça o terreno. Domine a próxima jogada."],
+    learn: [
+      "ACADEMIA DE GRAFOS",
+      "Treine os assuntos da sua prova, uma jogada por vez.",
+    ],
     profile: ["CARD DO JOGADOR", "Sua identidade dentro e fora da arena."],
-    duel: ["SALAS MULTIPLAYER", "Mesmo desafio. Até oito mentes. Uma nova rodada."],
+    duel: [
+      "SALAS MULTIPLAYER",
+      "Mesmo desafio. Até oito mentes. Uma nova rodada.",
+    ],
   } as const;
   return (
     <div
@@ -1030,6 +1037,7 @@ export default function Arena({
             </section>
           ) : (
             <LearnPage
+              storageKey={`${storageKey}:academy-v1`}
               onPlay={(nextMode) => {
                 setPage("arena");
                 setInMatch(true);

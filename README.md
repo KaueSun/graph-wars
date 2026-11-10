@@ -83,3 +83,13 @@ Para incluir a integração, mantenha o servidor local com banco migrado em exec
 Os testes cobrem algoritmos independentes, 1.800 amostras de variedade em todos os modos/níveis, 900 desafios de percursos, IDs distintos com nomes iguais, proteção de origem, autorização das salas, pontuação do servidor, revanches, concorrência de entrada e envio, prazos, banimento, transferência de anfitrião, limites do chat e preservação de dados na migração. O resultado de cada rodada é contabilizado uma única vez; empates exatos não concedem uma vitória no ranking.
 
 Torneios com chaves, matchmaking público e sincronização do histórico solo entre dispositivos continuam como próximos incrementos. As salas já suportam várias rodadas com revanche, administração do anfitrião e chat temporário.
+
+## Academia para estudar jogando
+
+Acesse **Academia** no menu ou `/?view=learn`. São 21 missões solo inspiradas nos dez conjuntos de slides do curso. As seis frentes da prova têm prioridade: Dijkstra, coloração, grafos direcionados, ordenação topológica, fluxo e Hamiltoniano.
+
+O jogador executa etapas, preenche a tabela de distâncias, monta ordens, colore elementos, traça caminhos residuais, calcula gargalos e constrói certificados. O treino livre oferece teoria, dicas e explicações dos erros. O circuito da prova sorteia uma missão por frente, dura 15 minutos e não oferece dicas; não estima a nota escolar. Seus pontos são próprios da academia.
+
+O progresso e a revisão por erros/dicas ficam neste navegador, separados entre convidado e conta. Não sincronizam entre aparelhos. Sementes, dificuldade e resultados das últimas 200 conclusões ficam salvos; o limite evita crescimento ilimitado do armazenamento. Os PDFs e imagens pessoais não são enviados ao repositório nem necessários para jogar. Veja a cobertura e as convenções em [docs/study-coverage.md](docs/study-coverage.md).
+
+Os desafios didáticos usam redes pequenas (em geral 5–8 vértices) para manter tabelas, provas e colorações legíveis no celular. Alguns contraexemplos usam famílias estruturadas, com rótulos e disposição sorteados, para preservar a propriedade estudada. Isso não altera os geradores nem as regras competitivas das salas.

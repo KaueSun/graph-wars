@@ -53,6 +53,13 @@ export default function GameHeader({
         </button>
         <nav className="game-nav" aria-label="Menu do jogo">
           <button
+            className={page === "learn" ? "selected" : ""}
+            onClick={() => onNavigate("learn")}
+          >
+            <BookOpen size={15} />
+            ACADEMIA
+          </button>
+          <button
             className={page === "arena" ? "selected" : ""}
             onClick={() => onNavigate("arena")}
           >
@@ -83,8 +90,8 @@ export default function GameHeader({
         <div className="game-header-tools">
           <button
             className="game-icon-button"
-            aria-label="Abrir manual"
-            title="Manual"
+            aria-label="Abrir academia"
+            title="Academia de grafos"
             onClick={() => onNavigate("learn")}
           >
             <BookOpen size={17} />

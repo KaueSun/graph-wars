@@ -15,7 +15,9 @@ export default async function Page({
   return (
     <Arena
       initialView={
-        params.view === "profile" || params.view === "duel"
+        params.view === "profile" ||
+        params.view === "duel" ||
+        params.view === "learn"
           ? params.view
           : "arena"
       }

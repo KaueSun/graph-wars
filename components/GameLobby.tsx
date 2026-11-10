@@ -161,6 +161,22 @@ export default function GameLobby({
           <span>03 / CONQUISTAR</span>
         </div>
       </section>
+      <button className="study-lobby-invite" onClick={onLearn}>
+        <span>
+          <Sparkles size={21} />
+          <span>
+            <small>NOVO · ACADEMIA DE GRAFOS</small>
+            <strong>Sua prova também pode virar um jogo.</strong>
+            <span>
+              Dijkstra, coloração, digrafos, topologia, fluxo e Hamilton.
+            </span>
+          </span>
+        </span>
+        <b>
+          ESTUDAR E JOGAR
+          <ArrowRight size={18} />
+        </b>
+      </button>
       <section className="mission-selection" aria-label="Modos de jogo">
         <div className="selection-heading">
           <div>
