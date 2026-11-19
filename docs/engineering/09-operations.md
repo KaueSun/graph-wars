@@ -23,3 +23,5 @@ Reverter o deploy para o commit anterior se o novo fluxo falhar. Manter a migra�
 Monitorar erros das APIs, limites de tentativa, latência e crescimento de tabelas. Revisar tentativas expiradas e sessões, política de retenção e dependências. A limpeza oportunista atual não substitui uma política de retenção institucional. Nenhuma automação recorrente de manutenção foi criada nesta entrega.
 
 A identidade de implantação antiga (.openai/hosting.json) foi retirada do repositório Next.js para evitar publicação acidental no Sites. A página histórica é tratada separadamente como encaminhamento para o endereço oficial.
+
+O endereço histórico do Sites recebeu uma versão dedicada que responde com encaminhamento HTTP 303 para a Vercel, sem repassar corpo, query ou credenciais do visitante. O aplicativo é publicado somente no projeto Vercel; o encaminhamento preserva o uso dos links antigos.

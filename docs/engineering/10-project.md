@@ -27,3 +27,7 @@ Fluxo de branches: main publicável; feat/student-career-community nesta entrega
 ## Evolução sugerida
 
 Fase seguinte: revisão com alunos, acessibilidade, painel de privacidade/bloqueio e exclusão de conta. Depois: recuperação por email verificado, turmas e indicadores pedagógicos. Vinculação de provedores somente com prova de controle de ambas as contas. Não há estimativa de esforço fechada sem descoberta e priorização dessas futuras fases.
+
+### Estado do GitHub nesta entrega
+
+O repositório permanece privado. A API de proteção de branches respondeu 403: o plano atual exige GitHub Pro ou repositório público para esse recurso. A proteção obrigatória de main não foi habilitada, nem a visibilidade foi alterada para contornar o limite. Checks, PR, squash, exclusão da branch integrada e quadro de entregas são usados normalmente.
