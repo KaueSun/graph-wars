@@ -8,7 +8,7 @@ Validação local em Windows/Node 24, com migrações `0000`–`0006` aplicadas 
 | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | `npm run typecheck`                                    | Aprovada, TypeScript estrito sem erros                                           |
 | `npm run build`                                        | Aprovada, build Next.js webpack e rotas da API educacional                       |
-| `npm test` com servidor e duas variáveis de integração | **77 testes aprovados, zero falhas e zero ignorados**                            |
+| `npm test` com servidor e duas variáveis de integração | **78 testes aprovados, zero falhas e zero ignorados**                            |
 | `git diff --check`                                     | Aprovada                                                                         |
 | Prettier nos novos módulos, testes e documentação      | Formatação conferida; não substitui análise estática de lint                     |
 | Lint                                                   | Repositório sem script/configuração de lint; não se declara execução inexistente |

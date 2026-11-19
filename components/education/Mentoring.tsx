@@ -598,7 +598,7 @@ export default function Mentoring({
                           {d.participants} participantes
                         </p>
                       ))}
-                      <h4>Questões que merecem revisão</h4>
+                      <h4>Questões por proporção de erros</h4>
                       {stats.questions.slice(0, 10).map((q) => (
                         <p key={q.key}>
                           {lesson(q.topic).title} · questão{" "}

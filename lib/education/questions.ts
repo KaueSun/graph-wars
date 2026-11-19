@@ -158,6 +158,15 @@ export function question(
     graph.edges = graph.edges.filter(
       (e) => e.from !== ids.at(-1) && e.to !== ids.at(-1),
     );
+  if (graph.directed)
+    graph.edges = graph.edges.map((e) =>
+      random() < 0.5 ? { ...e, from: e.to, to: e.from } : e,
+    );
+  if (["bfs", "dfs", "dijkstra"].includes(topic)) {
+    graph.source = ids[Math.floor(random() * n)];
+    const destinations = ids.filter((id) => id !== graph.source);
+    graph.target = destinations[Math.floor(random() * destinations.length)];
+  }
   if (topic === "euler" || topic === "hamilton")
     graph = studyMission(
       topic === "euler" ? "euler" : "hamilton-cycle",

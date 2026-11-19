@@ -211,6 +211,28 @@ test("diagnostics use real denominators and distinguish low scores from insuffic
   assert.equal(diagnose(rows.slice(0, 2))[0].tentative, true);
 });
 
+test("parametric searches vary origins and directions and include unreachable destinations", () => {
+  const questions = Array.from({ length: 80 }, (_, i) =>
+    question("dijkstra", `reach-${i}`, "advanced"),
+  );
+  assert.ok(new Set(questions.map((q) => q.graph.source)).size >= 4);
+  assert.ok(questions.some((q) => grade(q, null).expected === "∞"));
+  assert.ok(
+    questions.some(
+      (q) => q.graph.directed && q.graph.edges.some((e) => e.from > e.to),
+    ),
+  );
+  const searches = Array.from({ length: 60 }, (_, i) =>
+    question("bfs", `reach-${i}`, "advanced"),
+  );
+  assert.ok(
+    searches.some(
+      (q) =>
+        (grade(q, null).expected as string[]).length < q.graph.nodes.length,
+    ),
+  );
+});
+
 test("new step engines agree with independent Floyd–Warshall and exhaustive spanning forest enumeration", () => {
   for (let seed = 0; seed < 45; seed++) {
     const random = randomFromSeed(`trace-reference:${seed}`),
