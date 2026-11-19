@@ -1,5 +1,7 @@
 # Engenharia de software — Graph Wars v5
 
+**Evolução educacional em revisão:** consulte [o complemento de engenharia da plataforma](../education/README.md), com auditoria, contratos matemáticos, turmas/permissões, guia operacional e validação. Ele descreve a nova branch e as issues #6–#8; os documentos abaixo preservam a baseline v5 da arena e carreira.
+
 Produto: apoio ao aprendizado de Teoria dos Grafos, com prática visual, progressão e colaboração entre alunos. Baseline: 19/11/2026. Este conjunto descreve o comportamento implementado e distingue limites atuais de evolução planejada. Documentos Markdown e diagramas Mermaid são versionados com o código.
 
 **Produção:** https://graph-wars-rouge.vercel.app/

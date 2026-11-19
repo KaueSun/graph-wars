@@ -2,6 +2,14 @@
 
 **Aplicação oficial:** https://graph-wars-rouge.vercel.app/ · **[Engenharia de software](docs/engineering/README.md)**
 
+## Evolução educacional — em revisão
+
+**[Documentação da plataforma educacional](docs/education/README.md)** · **[Guia do aluno e monitor](docs/education/guide.md)** · **[Validação e limitações](docs/education/validation.md)**
+
+Em **Academia → Plataforma de estudos**, esta branch acrescenta seis módulos/32 aulas, exercícios visuais com dicas, simulados configuráveis, BFS/DFS/Dijkstra/Prim/Kruskal passo a passo e monitoria com turmas, listas compartilhadas, apresentação e diagnóstico baseado em respostas reais. O progresso sincroniza na conta existente; convidados podem estudar e praticar no navegador. Carreira e arena permanecem disponíveis.
+
+A migração **`0006_educational_platform.sql`** é obrigatória antes de implantar esta evolução. Para testar o PR na Vercel, configure um banco Preview separado e migrado. Nenhuma migração de produção é executada pelo build. A versão publicada no endereço oficial só muda após revisão, merge e publicação.
+
 Plataforma de apoio a estudantes de Teoria dos Grafos. Carreira por dez aulas, fases progressivas, explicações opcionais, conquistas, corrente diária de elos e amizades. Cadastro por e-mail e senha, GitHub opcional e prática como convidado. Os detalhes de versões anteriores abaixo são mantidos para operação da arena.
 
 ## Contas e carreira (v5)
@@ -22,7 +30,7 @@ Jogo de Teoria dos Grafos em português: seis modos, salas privadas para 2–8 j
 4. Em uma máquina de confiança, configure essas mesmas variáveis e execute `npm ci` e `npm run db:migrate`. As migrações são incrementais e transacionais; repetir o comando não apaga dados. Execute a migração antes da primeira publicação. O build não altera o banco.
 5. Publique. Para testar: dois navegadores ou dispositivos, **Salas**, criar sala como convidado e compartilhar o convite. Abas normais no mesmo navegador compartilham a identidade; use janela anônima para outro jogador. O anfitrião inicia a rodada quando houver pelo menos dois participantes.
 
-O solo funciona sem banco. Convidados online, perfis e ranking exigem banco configurado e migrado. Uma implantação sem essas variáveis não oferece multiplayer operacional. Não há sincronização automática dos dados da instalação anterior no Sites; o banco Turso começa vazio. O endereço antigo permanece na versão anterior até uma migração/publicação própria.
+O solo funciona sem banco. Convidados online, perfis e ranking exigem banco configurado e migrado. Uma implantação sem essas variáveis não oferece multiplayer operacional. Dados não são importados automaticamente de outras instalações.
 
 ### OAuth opcional
 
@@ -32,7 +40,7 @@ O login gerenciado pelo Sites não acompanha o código fora daquela hospedagem. 
 - Callback: `https://SEU-DOMINIO/api/auth/callback/github`.
 - Configure na Vercel: `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` e `AUTH_SECRET` (segredo aleatório, pelo menos 32 bytes, gerado por exemplo com `npx auth secret`).
 - Use um domínio estável para testes OAuth e registre o callback exato. Configure credenciais separadas para ambientes distintos quando necessário.
-- Sem essas variáveis, a tela de login explica que o acesso por conta ainda não foi configurado e oferece jogar como convidado.
+- Sem as variáveis OAuth, a opção GitHub fica indisponível. O cadastro por e-mail/senha continua funcionando com o banco configurado e migrado; jogar como convidado permanece disponível.
 
 Não coloque tokens em variáveis `NEXT_PUBLIC_*`, commits ou mensagens. Use `.env.example` como referência.
 

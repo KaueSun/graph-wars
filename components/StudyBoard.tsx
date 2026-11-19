@@ -146,12 +146,23 @@ export default function StudyBoard({
               reverse = display.some(
                 (other) => other.from === e.to && other.to === e.from,
               ),
-              bend = reverse ? 24 : 0,
+              peers = display.filter(
+                (other) => other.from === e.from && other.to === e.to,
+              ),
+              parallel = peers.findIndex((other) => other.id === e.id),
+              bend =
+                (reverse ? 24 : 0) + (parallel - (peers.length - 1) / 2) * 55,
               mx = (a.x + b.x) / 2 - (dy / d) * bend,
-              my = (a.y + b.y) / 2 + (dx / d) * bend;
+              my =
+                e.from === e.to
+                  ? a.y - 70 - parallel * 20
+                  : (a.y + b.y) / 2 + (dx / d) * bend;
             const start = { x: a.x + (dx / d) * 27, y: a.y + (dy / d) * 27 },
               end = { x: b.x - (dx / d) * 29, y: b.y - (dy / d) * 29 };
-            const shape = `M ${start.x} ${start.y} Q ${mx} ${my} ${end.x} ${end.y}`;
+            const shape =
+              e.from === e.to
+                ? `M ${a.x - 15} ${a.y - 17} C ${a.x - 70 - parallel * 20} ${a.y - 90 - parallel * 20}, ${a.x + 70 + parallel * 20} ${a.y - 90 - parallel * 20}, ${a.x + 15} ${a.y - 17}`
+                : `M ${start.x} ${start.y} Q ${mx} ${my} ${end.x} ${end.y}`;
             const selected = selectedEdges.includes(e.id),
               color =
                 e.color ??
