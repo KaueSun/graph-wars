@@ -1,6 +1,6 @@
 "use client";
 import { useId, useRef, useState } from "react";
-import { Maximize2, RotateCcw } from "lucide-react";
+import { Maximize2, Minus, Plus, RotateCcw, Scan } from "lucide-react";
 import type { StudyGraph, StudyNode } from "@/lib/study/types";
 export const STUDY_PALETTE = [
   "#b38aff",
@@ -52,7 +52,9 @@ export default function StudyBoard({
   label = "Grafo da missão",
 }: Props) {
   const [positions, setPositions] = useState<StudyNode[]>(graph.nodes),
-    [expanded, setExpanded] = useState(false);
+    [expanded, setExpanded] = useState(false),
+    [zoom, setZoom] = useState(1),
+    [fit, setFit] = useState(false);
   const svg = useRef<SVGSVGElement>(null),
     drag = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(
       null,
@@ -106,8 +108,21 @@ export default function StudyBoard({
           {graph.directed ? "arcos" : "arestas"}
         </small>
       </div>
-      <div className="study-viewport">
-        <svg ref={svg} viewBox="0 0 620 390" role="img" aria-label={label}>
+      <div
+        className="study-viewport"
+        tabIndex={0}
+        aria-label="Grafo: deslize a área livre para explorar ou use Ajustar visualização"
+      >
+        <svg
+          ref={svg}
+          viewBox="0 0 620 390"
+          role="img"
+          aria-label={label}
+          style={{
+            width: fit ? "100%" : `${zoom * 100}%`,
+            minWidth: fit ? 0 : 560 * zoom,
+          }}
+        >
           <defs>
             <marker
               id={marker}
@@ -377,8 +392,38 @@ export default function StudyBoard({
         <small>
           {graph.directed
             ? "Siga a ponta das setas."
-            : "Arraste vértices para organizar sua estratégia."}
+            : "Deslize a área livre para explorar; arraste os vértices para reorganizar."}
         </small>
+        <button
+          aria-label="Diminuir zoom do grafo"
+          disabled={!fit && zoom <= 0.65}
+          onClick={() => {
+            setFit(false);
+            setZoom((z) => Math.max(0.65, z - 0.15));
+          }}
+        >
+          <Minus size={16} />
+        </button>
+        <button
+          aria-label="Aumentar zoom do grafo"
+          disabled={!fit && zoom >= 1.6}
+          onClick={() => {
+            setFit(false);
+            setZoom((z) => Math.min(1.6, z + 0.15));
+          }}
+        >
+          <Plus size={16} />
+        </button>
+        <button
+          aria-label="Ajustar visualização do grafo"
+          aria-pressed={fit}
+          onClick={() => {
+            setFit(!fit);
+            setZoom(1);
+          }}
+        >
+          <Scan size={16} />
+        </button>
         <button
           aria-label={expanded ? "Reduzir grafo" : "Ampliar grafo"}
           onClick={() => setExpanded(!expanded)}

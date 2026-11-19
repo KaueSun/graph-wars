@@ -479,9 +479,9 @@ export default function DuelPage({
             Conecte mais rápido.
           </h2>
           <p>
-            Todos jogam o mesmo grafo. O resultado é comparado após todos
-            encerrarem ou o tempo acabar. No caminho mínimo, vence a rota de
-            menor custo; nos demais modos, a pontuação decide.
+            Mesmo grafo para todos. O resultado sai quando todos terminam ou o
+            tempo acaba. Caminho mínimo: menor custo vence. Nos outros modos:
+            maior pontuação.
           </p>
           <div className="duel-benefits">
             <span>
@@ -514,7 +514,7 @@ export default function DuelPage({
               </small>
               <a href={signInPath} target="_top">
                 <LogIn size={13} />
-                Prefiro entrar com GitHub
+                Prefiro entrar na minha conta
               </a>
             </div>
           )}

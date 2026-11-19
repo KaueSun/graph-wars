@@ -89,13 +89,7 @@ type RecordItem = {
   mistakes: number;
 };
 type Page =
-  | "arena"
-  | "daily"
-  | "ranking"
-  | "history"
-  | "learn"
-  | "profile"
-  | "duel";
+  "arena" | "daily" | "ranking" | "history" | "learn" | "profile" | "duel";
 type Modal = "help" | "result" | "circuit" | null;
 const STORAGE = "graph-wars-v1";
 const formatTime = (n: number) =>
@@ -525,6 +519,7 @@ export default function Arena({
   } as const;
   return (
     <div
+      aria-busy={!ready}
       className={`app-shell game-shell ${page === "arena" && !inMatch ? "is-lobby" : ""} ${activePage && (inMatch || page === "daily") ? "is-battle" : ""}`}
     >
       <GameHeader
