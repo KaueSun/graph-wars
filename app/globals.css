@@ -6413,3 +6413,89 @@ main {
  .study-card:hover, .study-primary:hover:not(:disabled) { transform: none; }
 }
 .study-seed { overflow-wrap: anywhere; margin-top: 8px; }
+
+/* Student journey: readable controls and course-sized progression. */
+.student-learning-tabs { margin-bottom: 24px; }
+.student-learning-tabs button { font-size: 14px; min-height: 44px; }
+.career { color: #e9edf9; min-width: 0; }
+.career-hero { display: grid; grid-template-columns: 1fr 230px; align-items: center; gap: 30px; padding: 40px; background: radial-gradient(at 90% 50%,#54417166,transparent 60%),linear-gradient(110deg,#25253e,#152235); border: 1px solid #665180; border-radius: 16px; }
+.career-hero h2 { font-size: clamp(36px,5vw,58px); line-height: 1.1; letter-spacing: -1.7px; margin: 20px 0; }
+.career-hero p { color: #b9c6dc; font-size: 16px; line-height: 1.8; max-width: 560px; margin-bottom: 25px; }
+.career .study-eyebrow { font-size: 12px; }
+.career .study-primary,.student-card .study-primary,.student-login .study-primary { font-size: 14px; }
+.career-orbit { display: grid; justify-items: center; gap: 10px; color: #c9ee9d; padding: 25px; border-radius: 50%; border: 1px dashed #8570a0; aspect-ratio: 1; }
+.career-orbit > span { font-size: 45px; font-weight: 800; }
+.career-orbit small { font-size: 12px; letter-spacing: 2px; }
+.career-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; padding: 24px; margin: 20px 0; border: 1px solid #3d4b65; border-radius: 10px; background: #182338; }
+.career-stats > span { color: #bac9df; font-size: 14px; }
+.career-stats b { display: block; color: #d5bfef; font-size: 27px; margin-bottom: 7px; }
+.student-card { background: #172236; border: 1px solid #3d4a66; border-radius: 12px; padding: 28px; margin: 20px 0; color: #e4edff; min-width: 0; }
+.student-card h2 { font-size: 24px; line-height: 1.4; margin: 10px 0 18px; display: flex; align-items: center; gap: 10px; }
+.student-card h3 { font-size: 21px; display: flex; align-items: center; gap: 10px; margin: 25px 0 15px; }
+.student-card p, .student-login > p { font-size: 16px; color: #b9c7dd; line-height: 1.75; }
+.student-card small { font-size: 13px; line-height: 1.7; color: #a8bbd6; }
+.student-card a, .student-public > a, .student-login > a { color: #c2efa1; text-decoration: underline; text-underline-offset: 4px; }
+.student-card button:not(.study-primary):not(.badge-earned),.career-buttons button:not(.study-primary) { background: #253249; color: #e0d4f6; border: 1px solid #63718e; border-radius: 6px; padding: 12px 16px; font-size: 14px; min-height: 44px; cursor: pointer; }
+.student-card button:disabled,.career-buttons button:disabled { opacity: .55; cursor: default; }
+.student-card .study-tabs button[aria-pressed=true] { background: #4e3b66; }
+.student-form,.student-field { display: grid; gap: 18px; }
+.student-form { margin-top: 22px; }
+.student-form label,.student-field { display: grid; gap: 9px; font-size: 15px; color: #d5ddf0; }
+.student-form input,.student-field input { border: 1px solid #6b7592; background: #101a2a; color: #e3ebf9; min-width: 0; width: 100%; padding: 14px; font-size: 16px; border-radius: 6px; }
+.student-field { margin-bottom: 15px; }
+.student-login,.student-public { width: min(100% - 32px,760px); margin: 6vh auto; color: #edf1fb; }
+.student-login h1,.student-public h1 { font-size: clamp(28px,5vw,38px); line-height: 1.25; }
+.student-public .career-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.student-error { color: #ffc6c6 !important; background: #542c3b; border: 1px solid #b87887; border-radius: 6px; padding: 14px; font-size: 15px; }
+.student-note { color: #aebed7; font-size: 14px; line-height: 1.8; display: flex; align-items: flex-start; gap: 10px; }
+.student-note svg { flex: 0 0 auto; margin-top: 4px; }
+.student-notice { padding: 20px; border: 1px solid #756647; border-radius: 8px; background: #302b27; color: #e3d1ad; font-size: 15px; line-height: 1.8; margin: 18px 0; }
+.student-notice a { color: #d6efab; text-decoration: underline; }
+.career-chapter { padding: 28px; border: 1px solid #3f4564; border-radius: 12px; background: linear-gradient(140deg,#20253a,#162236); margin: 24px 0; }
+.career-chapter-title { display: flex; align-items: center; gap: 22px; margin-bottom: 24px; }
+.career-chapter-title > span { color: #c4a4ec; font-size: 13px; letter-spacing: 1px; flex: 0 0 auto; }
+.career-chapter-title h3 { font-size: 23px; margin: 0 0 7px; }
+.career-chapter-title p { color: #a8bad5; font-size: 15px; line-height: 1.6; margin: 0; }
+.career-chapter-title > b { color: #c4e8a3; margin-left: auto; font-size: 16px; white-space: nowrap; }
+.career-stage-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.career-stage { color: #ced8ec; background: #182036; border: 1px solid #485572; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 22px 10px; text-align: center; cursor: pointer; }
+.career-stage:hover:not(:disabled),.career-stage.selected { border-color: #c7a1f4; background: #2e2843; }
+.career-stage.complete { border-color: #92b96c; }
+.career-stage:disabled { cursor: default; opacity: .55; }
+.career-node { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 17px; border: 1px solid #ab87da; color: #d2b8f3; background: #342c4c; }
+.career-stage.complete .career-node { background: #394e31; border-color: #c5e998; color: #dbf5b7; }
+.career-stage strong { font-size: 15px; line-height: 1.5; }
+.career-stage small { color: #b0c0d8; font-size: 13px; }
+.career-stars { letter-spacing: 3px; color: #dfca89; font-size: 18px; }
+.career-buttons { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.career-buttons button { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.career-lesson { border-top: 1px solid #53516c; margin-top: 25px; padding-top: 12px; }
+.career-lesson h4 { font-size: 17px; color: #d7c1f0; margin: 20px 0 8px; }
+.career-session { display: flex; gap: 15px; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid #5e5376; border-radius: 7px; margin-bottom: 15px; color: #cfb8ed; font-size: 14px; }
+.career-session b { display: flex; align-items: center; gap: 9px; color: #c3e9a1; }
+.career-finish { border-color: #b3d985; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 14px; margin: 20px 0; }
+.badge-grid > * { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 9px; background: #263046; border: 1px solid #57647e; color: #dce7f7; text-align: left; min-width: 0; }
+.badge-grid b { font-size: 15px; line-height: 1.5; }
+.badge-grid p { font-size: 14px; margin: 0; }
+.badge-grid > .badge-earned { border-color: #baa46b; color: #efd395; background: #34312d; }
+.badge-grid > .badge-locked { opacity: .6; }
+.badge-grid button[aria-pressed=true] { outline: 2px solid #c3ed94; outline-offset: 2px; }
+.friend-list { display: grid; gap: 14px; margin: 25px 0; }
+.friend-list article { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 17px 0; border-bottom: 1px solid #4c5870; }
+.friend-list article > div { flex: 1; min-width: 130px; }
+.friend-list small { display: block; margin-top: 7px; }
+.student-profile-link { display: inline-block; font-size: 15px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.recovery-code { display: block; overflow-wrap: anywhere; background: #101a29; border: 1px solid #879b71; color: #d9f4bd; padding: 20px; margin: 22px 0; font-size: 20px; user-select: all; }
+.career-ranking-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid #46516b; padding: 18px 0; font-size: 15px; }
+.career-ranking-row b { flex: 1; }
+.career-ranking-row > span:last-child { color: #afc2de; font-size: 14px; }
+.career .study-mission-intro > div > p:last-child,.career .study-inspector p,.career .study-theory p,.career .study-feedback { font-size: 15px; }
+.career .study-inspector h3 { font-size: 23px; }
+.career .study-inspector table,.career .study-active summary,.career .study-actions > button { font-size: 14px; }
+.career .study-note,.career .study-inspector thead th,.career .study-theory small { font-size: 13px; }
+.career .study-play-layout { grid-template-columns: minmax(0,1fr) 325px; }
+@media(max-width:850px) { .career .study-play-layout { grid-template-columns: 1fr; } .career-hero { grid-template-columns: 1fr 170px; padding: 30px; } }
+@media(max-width:600px) { .career-hero { grid-template-columns: 1fr; padding: 28px; } .career-orbit { display: none; } .career-stats { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 20px; } .career-stage-list { grid-template-columns: repeat(2,minmax(0,1fr)); } .career-chapter { padding: 20px 16px; } .career-chapter-title { gap: 12px; flex-wrap: wrap; } .career-chapter-title > div { flex: 1; min-width: 160px; } .career-chapter-title h3 { font-size: 21px; } .student-card { padding: 22px; } .career-ranking-row { flex-wrap: wrap; } .career-ranking-row > span:last-child { margin-left: 30px; } }
+@media(prefers-reduced-motion:reduce) { .career * { scroll-behavior: auto; } }
+.student-card a.study-primary,.student-login a.study-primary { color: #182120; text-decoration: none; }

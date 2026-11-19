@@ -440,7 +440,7 @@ test(
     assert.ok(
       ranking.players.every(
         (p: any) =>
-          Object.keys(p).sort().join(",") === "displayName,score,wins",
+          Object.keys(p).sort().join(",") === "displayName,publicId,score,wins",
       ),
     );
     assert.equal((await request(route, "DELETE", {}, a.cookie)).status, 200);

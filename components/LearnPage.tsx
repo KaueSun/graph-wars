@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { Mode } from "@/lib/graph";
+import CareerPage from "./CareerPage";
 import ArenaGuide from "./ArenaGuide";
 import StudyAcademy from "./StudyAcademy";
 export default function LearnPage({
@@ -12,6 +13,7 @@ export default function LearnPage({
   storageKey: string;
 }) {
   const [manual, setManual] = useState(false);
+  const [view, setView] = useState("career");
   if (manual)
     return (
       <>
@@ -23,6 +25,27 @@ export default function LearnPage({
       </>
     );
   return (
-    <StudyAcademy storageKey={storageKey} onManual={() => setManual(true)} />
+    <>
+      <div className="student-learning-tabs study-tabs">
+        <button
+          aria-pressed={view === "career"}
+          onClick={() => setView("career")}
+        >
+          Minha carreira
+        </button>
+        <button aria-pressed={view === "free"} onClick={() => setView("free")}>
+          Treino livre e circuito
+        </button>
+        <button onClick={() => setManual(true)}>Manual da arena</button>
+      </div>
+      {view === "career" ? (
+        <CareerPage storageKey={storageKey} />
+      ) : (
+        <StudyAcademy
+          storageKey={storageKey}
+          onManual={() => setManual(true)}
+        />
+      )}
+    </>
   );
 }

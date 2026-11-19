@@ -333,7 +333,7 @@ export const STUDY_CARDS: StudyCard[] = [
     objective:
       "Escolha a próxima estação da fila. Os novos vizinhos são considerados em ordem alfabética.",
     principle:
-      "BFS usa uma fila FIFO e explora por camadas. Em um grafo sem pesos, encontra menores distâncias em número de arestas.",
+      "Uma fila atende primeiro quem entrou primeiro (FIFO). BFS usa essa fila e explora por camadas. Em um grafo sem pesos, encontra menores distâncias em número de arestas.",
     trap: "Menos arestas não significa menor soma de pesos em uma rede ponderada.",
     hint: "Na fila, quem entrou primeiro é processado primeiro. Veja o início da fronteira mostrada na tela.",
     source: { file: files.path, pages: "9–10; apoio: Aula 01, p. 6" },
@@ -347,7 +347,7 @@ export const STUDY_CARDS: StudyCard[] = [
     objective:
       "Escolha a próxima estação do topo da pilha. O menor vizinho alfabético é explorado primeiro.",
     principle:
-      "DFS aprofunda um ramo antes de voltar. A pilha guarda os próximos passos; a recursão também usa uma pilha.",
+      "Uma pilha retira primeiro o último item colocado (LIFO), como uma pilha de pratos. DFS aprofunda um ramo antes de voltar. A pilha guarda os próximos passos; a recursão também usa uma pilha.",
     trap: "DFS não garante o menor caminho. A ordem da lista de adjacência influencia a ordem da busca.",
     hint: "O topo aparece primeiro na fronteira. Vizinhos recém-descobertos entram à frente das alternativas antigas.",
     source: { file: files.path, pages: "6–8; apoio: Aula 01, p. 5" },

@@ -27,6 +27,7 @@ import type {
   Check as StudyCheck,
   StudyMission as Mission,
 } from "@/lib/study/types";
+import type { StudyProof } from "@/lib/study/proof";
 import StudyBoard, { STUDY_PALETTE, type BoardEdge } from "./StudyBoard";
 
 export type StudyCompletion = {
@@ -34,6 +35,7 @@ export type StudyCompletion = {
   mistakes: number;
   hints: number;
   seconds: number;
+  proof: StudyProof;
 };
 type Props = {
   mission: Mission;
@@ -41,6 +43,8 @@ type Props = {
   done: boolean;
   onComplete: (result: StudyCompletion) => void;
   onExit: () => void;
+  onHint?: () => Promise<void>;
+  onMistake?: () => void;
 };
 
 export default function StudyMission({
@@ -49,6 +53,8 @@ export default function StudyMission({
   done,
   onComplete,
   onExit,
+  onHint,
+  onMistake,
 }: Props) {
   const g = m.graph,
     card = cardFor(m.id),
@@ -99,9 +105,10 @@ export default function StudyMission({
   function wrong(message: string) {
     if (done || finished.current) return;
     setMistakes((n) => n + 1);
+    onMistake?.();
     setFeedback({ valid: false, message });
   }
-  function complete(message: string) {
+  function complete(message: string, override: StudyProof = {}) {
     if (finished.current || done) return;
     finished.current = true;
     setFeedback({ valid: true, message });
@@ -110,6 +117,23 @@ export default function StudyMission({
       mistakes,
       hints: Number(hint),
       seconds: Math.round((Date.now() - started.current) / 1000),
+      proof: {
+        path,
+        selected,
+        colors,
+        matrix,
+        flow,
+        cut: selected,
+        order,
+        distances: dijkstra.distances,
+        degrees: Object.fromEntries(
+          g.nodes.map((n) => [
+            n.id,
+            { in: Number(counts[n.id]?.in), out: Number(counts[n.id]?.out) },
+          ]),
+        ),
+        ...override,
+      },
     });
   }
   function checked(result: StudyCheck) {
@@ -172,6 +196,7 @@ export default function StudyMission({
         if (next.length === g.nodes.length)
           complete(
             "Ordem válida: todo arco vai de uma estação anterior para uma posterior. Mais de uma ordem pode estar correta.",
+            { order: next },
           );
         return;
       }
@@ -216,6 +241,7 @@ export default function StudyMission({
       if (!next.length)
         complete(
           `${kind.toUpperCase()} concluída. ${kind === "bfs" ? "A fila explorou o grafo por camadas." : "A pilha aprofundou cada ramo antes de voltar."}`,
+          { order: [...order, id] },
         );
       return;
     }
@@ -329,6 +355,7 @@ export default function StudyMission({
       if (!dijkstraCandidates(g, next).length)
         complete(
           `Tabela completa a partir de ${g.source}. ${g.nodes.map((n) => `${n.id}: ${displayDistance(expected[n.id])}`).join(" · ")}. ∞ indica ausência de caminho dirigido.`,
+          { distances: expected },
         );
       else
         setFeedback({
@@ -1093,7 +1120,21 @@ export default function StudyMission({
               Recomeçar tentativa
             </button>
             {!exam && (
-              <button disabled={done} onClick={() => setHint(true)}>
+              <button
+                disabled={done}
+                onClick={async () => {
+                  try {
+                    if (!hint) await onHint?.();
+                    setHint(true);
+                  } catch {
+                    setFeedback({
+                      valid: false,
+                      message:
+                        "Não foi possível carregar a dica. Tente novamente.",
+                    });
+                  }
+                }}
+              >
                 <Lightbulb size={16} />
                 Pedir dica
               </button>

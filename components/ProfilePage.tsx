@@ -1,4 +1,5 @@
 "use client";
+import CommunityPanel from "./CommunityPanel";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -170,7 +171,7 @@ export default function ProfilePage({
         </div>
         <a className="button white guest-oauth" href={signInPath} target="_top">
           <LogIn size={17} />
-          Continuar com GitHub
+          Entrar ou criar conta
         </a>
         <div className="profile-trust">
           <ShieldCheck size={17} />
@@ -217,10 +218,11 @@ export default function ProfilePage({
         </div>
         <span className="account-connected">
           <ShieldCheck size={15} />
-          Conectado com GitHub
+          Conectado com {account.provider}
         </span>
       </aside>
       <div className="profile-details">
+        <CommunityPanel />
         <section className="profile-form-card">
           <div className="panel-heading">
             <div>
@@ -288,14 +290,17 @@ export default function ProfilePage({
                 <ShieldCheck size={20} />
                 Conta e acesso
               </h2>
-              <p>Sua identidade é protegida pelo provedor de login.</p>
+              <p>Sua conta guarda a carreira, as conquistas e as amizades.</p>
             </div>
           </div>
           <dl className="account-facts">
             <div>
               <dt>Provedor</dt>
               <dd>
-                GitHub <span>OAuth</span>
+                {account.provider}{" "}
+                <span>
+                  {account.provider === "GitHub" ? "OAuth" : "Senha protegida"}
+                </span>
               </dd>
             </div>
             <div>
@@ -309,10 +314,14 @@ export default function ProfilePage({
           </dl>
           <div className="profile-signout">
             <p>
-              O perfil fica salvo na sua conta. Os resultados solo continuam
-              neste navegador.
+              A carreira é sincronizada na conta. Os recordes da arena solo
+              ficam neste navegador.
             </p>
-            <a className="button white" href={signOutPath} target="_top">
+            <a
+              className="button white"
+              href={account.provider === "E-mail" ? "/logout" : signOutPath}
+              target="_top"
+            >
               <LogOut size={15} />
               Sair da conta
             </a>
