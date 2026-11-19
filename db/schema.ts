@@ -9,6 +9,7 @@ import {
 
 export const profiles = sqliteTable("profiles", {
   userId: text("user_id").primaryKey(),
+  publicId: text("public_id").unique(),
   displayName: text("display_name").notNull(),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
@@ -144,4 +145,113 @@ export const lobbyMessages = sqliteTable(
     index("lobby_messages_room_idx").on(table.roomCode, table.createdAt),
     index("lobby_messages_expiry_idx").on(table.expiresAt),
   ],
+);
+
+// Student platform tables; incremental SQL migrations remain the deployment source.
+export const credentials = sqliteTable("credentials", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => profiles.userId),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  recoveryHash: text("recovery_hash").notNull(),
+});
+export const accountSessions = sqliteTable(
+  "account_sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    expiresAt: integer("expires_at").notNull(),
+  },
+  (t) => [index("account_sessions_user_idx").on(t.userId)],
+);
+export const accountLimits = sqliteTable("account_limits", {
+  key: text("key").primaryKey(),
+  hits: integer("hits").notNull(),
+  resetsAt: integer("resets_at").notNull(),
+});
+export const careerAttempts = sqliteTable(
+  "career_attempts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    stageId: text("stage_id").notNull(),
+    seed: text("seed").notNull(),
+    status: text("status").notNull().default("playing"),
+    mistakes: integer("mistakes").notNull().default(0),
+    hints: integer("hints").notNull().default(0),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    completedAt: integer("completed_at"),
+  },
+  (t) => [index("career_attempts_user_idx").on(t.userId, t.createdAt)],
+);
+export const careerProgress = sqliteTable(
+  "career_progress",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    stageId: text("stage_id").notNull(),
+    stars: integer("stars").notNull(),
+    xp: integer("xp").notNull(),
+    completedAt: integer("completed_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.stageId] })],
+);
+export const studyDays = sqliteTable(
+  "study_days",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    day: text("day").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+export const achievements = sqliteTable(
+  "achievements",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    badgeId: text("badge_id").notNull(),
+    earnedAt: integer("earned_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.badgeId] })],
+);
+export const profileBadges = sqliteTable(
+  "profile_badges",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    badgeId: text("badge_id").notNull(),
+    slot: integer("slot").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.slot] }),
+    unique().on(t.userId, t.badgeId),
+  ],
+);
+export const friendships = sqliteTable(
+  "friendships",
+  {
+    lowId: text("low_id")
+      .notNull()
+      .references(() => profiles.userId),
+    highId: text("high_id")
+      .notNull()
+      .references(() => profiles.userId),
+    requester: text("requester")
+      .notNull()
+      .references(() => profiles.userId),
+    state: text("state").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.lowId, t.highId] })],
 );

@@ -2,7 +2,7 @@ export type AccountProfile = {
   userId: string;
   displayName: string;
   email: string;
-  provider: "GitHub";
+  provider: "GitHub" | "E-mail";
   createdAt: number;
   updatedAt: number;
 };
@@ -11,6 +11,22 @@ export type GuestProfile = {
   displayName: string;
   expiresAt: number;
 };
+export function safeReturnTo(value: unknown, fallback = "/") {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    /[\\\r\n]/.test(value)
+  )
+    return fallback;
+  try {
+    const url = new URL(value, "https://graph-wars.local");
+    return url.origin === "https://graph-wars.local"
+      ? url.pathname + url.search + url.hash
+      : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 /** Display names are deliberately not unique. Ownership always uses userId. */
 export function validateDisplayName(value: unknown): string {

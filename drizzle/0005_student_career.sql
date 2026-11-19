@@ -1,0 +1,14 @@
+ALTER TABLE profiles ADD COLUMN public_id TEXT;
+UPDATE profiles SET public_id=lower(hex(randomblob(16))) WHERE public_id IS NULL;
+CREATE UNIQUE INDEX profiles_public_id_idx ON profiles(public_id);
+CREATE TABLE credentials (user_id TEXT PRIMARY KEY REFERENCES profiles(user_id), email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, recovery_hash TEXT NOT NULL);
+CREATE TABLE account_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES profiles(user_id), expires_at INTEGER NOT NULL);
+CREATE INDEX account_sessions_user_idx ON account_sessions(user_id);
+CREATE TABLE account_limits (key TEXT PRIMARY KEY, hits INTEGER NOT NULL, resets_at INTEGER NOT NULL);
+CREATE TABLE career_attempts (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES profiles(user_id), stage_id TEXT NOT NULL, seed TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'playing', mistakes INTEGER NOT NULL DEFAULT 0, hints INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, completed_at INTEGER);
+CREATE INDEX career_attempts_user_idx ON career_attempts(user_id,created_at);
+CREATE TABLE career_progress (user_id TEXT NOT NULL REFERENCES profiles(user_id), stage_id TEXT NOT NULL, stars INTEGER NOT NULL, xp INTEGER NOT NULL, completed_at INTEGER NOT NULL, PRIMARY KEY(user_id,stage_id));
+CREATE TABLE study_days (user_id TEXT NOT NULL REFERENCES profiles(user_id), day TEXT NOT NULL, PRIMARY KEY(user_id,day));
+CREATE TABLE achievements (user_id TEXT NOT NULL REFERENCES profiles(user_id), badge_id TEXT NOT NULL, earned_at INTEGER NOT NULL, PRIMARY KEY(user_id,badge_id));
+CREATE TABLE profile_badges (user_id TEXT NOT NULL REFERENCES profiles(user_id), badge_id TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 2), PRIMARY KEY(user_id,slot), UNIQUE(user_id,badge_id));
+CREATE TABLE friendships (low_id TEXT NOT NULL REFERENCES profiles(user_id), high_id TEXT NOT NULL REFERENCES profiles(user_id), requester TEXT NOT NULL REFERENCES profiles(user_id), state TEXT NOT NULL CHECK(state IN ('pending','accepted')), created_at INTEGER NOT NULL, PRIMARY KEY(low_id,high_id), CHECK(low_id<high_id));

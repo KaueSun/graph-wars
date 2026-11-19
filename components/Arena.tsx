@@ -38,6 +38,7 @@ import GameLobby from "./GameLobby";
 import GameHUD from "./GameHUD";
 import { useGameSound } from "./useGameSound";
 import dynamic from "next/dynamic";
+const CareerRanking = dynamic(() => import("./CareerRanking"));
 const ProfilePage = dynamic(() => import("./ProfilePage"));
 import { useAccount } from "./useAccount";
 const LearnPage = dynamic(() => import("./LearnPage"));
@@ -106,7 +107,7 @@ export default function Arena({
   authPaths,
   initialView = "arena",
 }: {
-  initialView?: "profile" | "duel" | "arena" | "learn";
+  initialView?: "profile" | "duel" | "arena" | "learn" | "ranking";
   authPaths: { signIn: string; signOut: string };
 }) {
   const auth = useAccount();
@@ -160,7 +161,12 @@ export default function Arena({
 
   useEffect(() => {
     const view = new URLSearchParams(window.location.search).get("view");
-    if (view === "profile" || view === "duel" || view === "learn")
+    if (
+      view === "profile" ||
+      view === "duel" ||
+      view === "learn" ||
+      view === "ranking"
+    )
       setPage(view);
   }, []);
   useEffect(() => {
@@ -890,6 +896,7 @@ export default function Arena({
             </>
           ) : page === "ranking" ? (
             <>
+              <CareerRanking />
               <OnlineRanking onPlay={() => navigate("duel")} />
               <section className="content-panel">
                 <div className="panel-heading">

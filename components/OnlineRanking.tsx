@@ -12,7 +12,12 @@ type Ranking = {
   scope: "weekly" | "season";
   start: string;
   season: string;
-  players: { displayName: string; score: number; wins: number }[];
+  players: {
+    publicId?: string;
+    displayName: string;
+    score: number;
+    wins: number;
+  }[];
 };
 export default function OnlineRanking({ onPlay }: { onPlay: () => void }) {
   const [scope, setScope] = useState<"weekly" | "season">("weekly");
@@ -108,7 +113,15 @@ export default function OnlineRanking({ onPlay }: { onPlay: () => void }) {
                       {player.displayName.slice(0, 2).toUpperCase()}
                     </span>
                     <div>
-                      <strong>{player.displayName}</strong>
+                      <strong>
+                        {player.publicId ? (
+                          <a href={`/players/${player.publicId}`}>
+                            {player.displayName}
+                          </a>
+                        ) : (
+                          player.displayName
+                        )}
+                      </strong>
                       <small>
                         {player.wins}{" "}
                         {player.wins === 1 ? "vitória" : "vitórias"}

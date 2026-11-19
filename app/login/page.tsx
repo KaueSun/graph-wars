@@ -1,4 +1,6 @@
 import { signIn } from "@/auth";
+import AccountForm from "@/components/AccountForm";
+import { safeReturnTo } from "@/lib/profile";
 export default async function Login({
   searchParams,
 }: {
@@ -6,21 +8,26 @@ export default async function Login({
 }) {
   const params = await searchParams;
   const value = params.callbackUrl ?? "/?view=profile";
-  const returnTo =
-    value.startsWith("/") && !value.startsWith("//") ? value : "/";
+  const returnTo = safeReturnTo(value);
   const enabled = !!(
     process.env.AUTH_SECRET &&
     process.env.AUTH_GITHUB_ID &&
     process.env.AUTH_GITHUB_SECRET
   );
   return (
-    <main style={{ maxWidth: 520, margin: "10vh auto", padding: 24 }}>
+    <main className="student-login">
+      <h1>Uma conta. Toda a sua jornada.</h1>
+      <p>
+        Entre para guardar a carreira, conquistar insígnias e conectar-se a
+        colegas.
+      </p>
+      <AccountForm returnTo={returnTo} />
       <div className="profile-guest-card">
-        <h1>Entre na arena.</h1>
+        <h2>Outras formas de jogar</h2>
         <p>
           {enabled
-            ? "Conecte sua conta para levar seu perfil a outros dispositivos."
-            : "O login ainda não foi configurado nesta instalação. Você pode jogar como convidado, inclusive nos duelos."}
+            ? "GitHub continua disponível. A conta GitHub e a conta por e-mail têm progressos separados."
+            : "Você também pode praticar sem criar conta, inclusive com outros jogadores."}
         </p>
         {enabled && (
           <form

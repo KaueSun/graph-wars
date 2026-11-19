@@ -115,12 +115,13 @@ test("Leaderboard keeps identical names separate across accounts and guests", ()
       "0000_tearful_barracuda.sql",
       "0001_free_eternity.sql",
       "0002_nappy_the_call.sql",
+      "0005_student_career.sql",
     ])
       db.exec(
         readFileSync(new URL(`../drizzle/${file}`, import.meta.url), "utf8"),
       );
     for (const id of ["u1", "u2"])
-      db.prepare("INSERT INTO profiles VALUES (?,?,?,?)").run(
+      db.prepare("INSERT INTO profiles(user_id,display_name,created_at,updated_at) VALUES (?,?,?,?)").run(
         id,
         "Duplicado",
         1,
@@ -191,6 +192,7 @@ test("Leaderboard keeps identical names separate across accounts and guests", ()
     );
     assert.deepEqual(Object.keys(ranking[0]).sort(), [
       "displayName",
+      "publicId",
       "score",
       "wins",
     ]);

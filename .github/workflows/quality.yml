@@ -1,0 +1,46 @@
+name: Quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TURSO_DATABASE_URL: file:./work/ci.db
+      TURSO_AUTH_TOKEN: ''
+      GRAPH_WARS_TEST_URL: http://127.0.0.1:3001
+      GRAPH_WARS_TEST_DATABASE_URL: file:./work/ci.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: mkdir -p work && npm run db:migrate
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Test against isolated server
+        run: |
+          npm start -- --hostname 127.0.0.1 --port 3001 > work/server.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3001/api/profile > /dev/null; then break; fi
+            sleep 1
+          done
+          npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: server-log
+          path: work/server.log
+          retention-days: 3

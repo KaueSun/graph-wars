@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Graph Wars — Sua mente. Sua arma.",
+  metadataBase: new URL("https://graph-wars-rouge.vercel.app"),
+  title: "Graph Wars — Aprenda uma conexão de cada vez",
   description:
-    "Seis modos de Teoria dos Grafos, salas por convite e login opcional. Jogue como convidado ou conecte sua conta GitHub.",
+    "Aprenda Teoria dos Grafos com carreira por aulas, conquistas, elos diários e amigos. Pratique no seu ritmo ou dispute desafios em salas.",
 };
 export default function Layout({
   children,

@@ -1,5 +1,17 @@
 # Graph Wars
 
+**Aplicação oficial:** https://graph-wars-rouge.vercel.app/ · **[Engenharia de software](docs/engineering/README.md)**
+
+Plataforma de apoio a estudantes de Teoria dos Grafos. Carreira por dez aulas, fases progressivas, explicações opcionais, conquistas, corrente diária de elos e amizades. Cadastro por e-mail e senha, GitHub opcional e prática como convidado. Os detalhes de versões anteriores abaixo são mantidos para operação da arena.
+
+## Contas e carreira (v5)
+
+Execute `npm run db:migrate` antes de publicar a versão v5. Não há nova variável obrigatória além do Turso já configurado. O cadastro por e-mail não depende de AUTH_SECRET nem de provedor externo; a recuperação utiliza uma chave entregue uma única vez no cadastro, e renovada a cada recuperação. Não há envio de e-mail nem verificação da propriedade do endereço. GitHub e e-mail são identidades separadas, sem vinculação automática.
+
+A carreira está em **Academia → Minha carreira**. O treino anterior permanece em **Treino livre e circuito**. Fases e conquistas da carreira sincronizam na conta; como convidado, ficam no navegador e não são importadas para a conta. XP é o melhor resultado por fase (100/200/300); repetir é permitido e mantém o elo diário. A vitrine e os pedidos de amizade ficam no perfil.
+
+
+
 Jogo de Teoria dos Grafos em português: seis modos, salas privadas para 2–8 jogadores, convidados, perfis com nomes repetidos e ranking. Next.js, TypeScript, Tailwind, SVG, Auth.js e Turso/libSQL. Preparado para Vercel com servidor Node; não exige Cloudflare Workers nem D1.
 
 ## Publicar na Vercel

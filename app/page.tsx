@@ -17,7 +17,8 @@ export default async function Page({
       initialView={
         params.view === "profile" ||
         params.view === "duel" ||
-        params.view === "learn"
+        params.view === "learn" ||
+        params.view === "ranking"
           ? params.view
           : "arena"
       }
