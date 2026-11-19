@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "start": "next start",
     "install:ci": "node scripts/install-ci.mjs",
     "db:generate": "drizzle-kit generate",
