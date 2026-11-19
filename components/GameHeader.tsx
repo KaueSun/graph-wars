@@ -1,9 +1,11 @@
 import {
   BookOpen,
   Flame,
+  Gamepad2,
   History,
   Medal,
   Network,
+  MoreHorizontal,
   Swords,
   UserRound,
   Zap,
@@ -18,13 +20,7 @@ type Props = {
   audio: GameAudio;
   onNavigate: (
     page:
-      | "arena"
-      | "duel"
-      | "daily"
-      | "ranking"
-      | "history"
-      | "learn"
-      | "profile",
+      "arena" | "duel" | "daily" | "ranking" | "history" | "learn" | "profile",
   ) => void;
 };
 export default function GameHeader({
@@ -54,6 +50,7 @@ export default function GameHeader({
         <nav className="game-nav" aria-label="Menu do jogo">
           <button
             className={page === "learn" ? "selected" : ""}
+            aria-current={page === "learn" ? "page" : undefined}
             onClick={() => onNavigate("learn")}
           >
             <BookOpen size={15} />
@@ -61,12 +58,14 @@ export default function GameHeader({
           </button>
           <button
             className={page === "arena" ? "selected" : ""}
+            aria-current={page === "arena" ? "page" : undefined}
             onClick={() => onNavigate("arena")}
           >
-            JOGAR
+            <Gamepad2 size={15} /> JOGAR
           </button>
           <button
             className={page === "duel" ? "selected" : ""}
+            aria-current={page === "duel" ? "page" : undefined}
             onClick={() => onNavigate("duel")}
           >
             <Swords size={15} />
@@ -74,13 +73,19 @@ export default function GameHeader({
           </button>
           <button
             className={page === "daily" ? "selected" : ""}
+            aria-current={page === "daily" ? "page" : undefined}
+            aria-label="Missão diária"
             onClick={() => onNavigate("daily")}
           >
             <Flame size={15} />
-            MISSÃO DIÁRIA
+            <span className="nav-label-long">MISSÃO DIÁRIA</span>
+            <span className="nav-label-short" aria-hidden="true">
+              DIÁRIA
+            </span>
           </button>
           <button
             className={page === "ranking" ? "selected" : ""}
+            aria-current={page === "ranking" ? "page" : undefined}
             onClick={() => onNavigate("ranking")}
           >
             <Medal size={15} />
@@ -89,14 +94,6 @@ export default function GameHeader({
         </nav>
         <div className="game-header-tools">
           <button
-            className="game-icon-button"
-            aria-label="Abrir academia"
-            title="Academia de grafos"
-            onClick={() => onNavigate("learn")}
-          >
-            <BookOpen size={17} />
-          </button>
-          <button
             className="game-icon-button history-access"
             aria-label="Abrir histórico"
             title="Histórico"
@@ -104,6 +101,46 @@ export default function GameHeader({
           >
             <History size={17} />
           </button>
+          <details
+            className="header-activity"
+            onBlur={(event) => {
+              if (
+                !event.currentTarget.contains(
+                  event.relatedTarget as Node | null,
+                )
+              )
+                event.currentTarget.open = false;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary
+              className="game-icon-button"
+              aria-label="Histórico e progresso"
+            >
+              <MoreHorizontal size={20} />
+            </summary>
+            <div className="header-activity-panel">
+              <p>
+                <Zap size={16} />
+                <strong>{xp.toLocaleString("pt-BR")} XP</strong> · Nível {level}
+              </p>
+              <button
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest("details")
+                    ?.removeAttribute("open");
+                  onNavigate("history");
+                }}
+              >
+                <History size={18} /> Ver histórico
+              </button>
+            </div>
+          </details>
           <AudioControls audio={audio} />
           <span className="game-xp">
             <Zap size={13} />

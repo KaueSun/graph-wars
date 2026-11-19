@@ -32,6 +32,7 @@ export default function GraphBoard({
 }: Props) {
   const [positions, setPositions] = useState<Vertex[]>(graph.nodes);
   const [zoom, setZoom] = useState(1);
+  const [fit, setFit] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const group = useRef<SVGGElement>(null);
   const drag = useRef<{
@@ -90,6 +91,10 @@ export default function GraphBoard({
       >
         <svg
           className="graph-svg"
+          style={{
+            width: fit ? "100%" : `${zoom * 100}%`,
+            minWidth: fit ? 0 : 660 * zoom,
+          }}
           viewBox="0 0 860 440"
           aria-label={`Grafo interativo para ${MODES.find((m) => m.id === mode)?.title}`}
         >
@@ -119,10 +124,7 @@ export default function GraphBoard({
             </filter>
           </defs>
           <rect width="860" height="440" fill="url(#dots)" />
-          <g
-            ref={group}
-            transform={`translate(${430 * (1 - zoom)} ${220 * (1 - zoom)}) scale(${zoom})`}
-          >
+          <g ref={group}>
             {graph.edges.map((edge) => {
               const a = node(edge.a),
                 b = node(edge.b);
@@ -349,7 +351,10 @@ export default function GraphBoard({
           <button
             title="Diminuir zoom"
             aria-label="Diminuir zoom"
-            onClick={() => setZoom((z) => Math.max(0.65, z - 0.15))}
+            onClick={() => {
+              setFit(false);
+              setZoom((z) => Math.max(0.65, z - 0.15));
+            }}
           >
             <Minus size={16} />
           </button>
@@ -357,7 +362,10 @@ export default function GraphBoard({
           <button
             title="Aumentar zoom"
             aria-label="Aumentar zoom"
-            onClick={() => setZoom((z) => Math.min(1.5, z + 0.15))}
+            onClick={() => {
+              setFit(false);
+              setZoom((z) => Math.min(1.5, z + 0.15));
+            }}
           >
             <Plus size={16} />
           </button>
@@ -366,6 +374,7 @@ export default function GraphBoard({
             aria-label="Ajustar grafo"
             onClick={() => {
               setZoom(1);
+              setFit(true);
               setPositions(graph.nodes);
             }}
           >

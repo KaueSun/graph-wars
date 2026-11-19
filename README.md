@@ -92,6 +92,8 @@ Música e efeitos têm botões e volumes independentes. A primeira visita começ
 
 ## Verificações
 
+A [revisão de responsividade](docs/qa/responsiveness.md) registra as larguras testadas, fluxos, limitações e capturas antes/depois. A matriz cobre 88 combinações de páginas e resoluções, além dos testes funcionais abaixo.
+
 ```sh
 npm test
 npm run typecheck

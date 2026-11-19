@@ -1,0 +1,860 @@
+/* Layout contract: fluid gutters, 44px controls, local scrolling for graph/table data.
+   Header breakpoints live here; original palette and component artwork remain in globals.css. */
+:root {
+  --page-gutter: clamp(14px, 3.3vw, 48px);
+  --card-gutter: clamp(16px, 2.5vw, 28px);
+  --touch-target: 44px;
+  --mobile-nav-height: 64px;
+}
+html {
+  scroll-padding-block: 90px;
+}
+body {
+  min-width: 0;
+}
+main {
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left));
+}
+main > *,
+.duel-lobby > *,
+.profile-layout > *,
+.arena-grid > *,
+.edu-controls > * {
+  min-width: 0;
+}
+button,
+input,
+select,
+summary,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  font-size: 16px;
+}
+button,
+a,
+input,
+select,
+summary {
+  scroll-margin-block: 90px;
+}
+.button {
+  min-height: var(--touch-target);
+  white-space: normal;
+  text-align: center;
+}
+.icon-button,
+.heading-button,
+.game-icon-button,
+.game-player {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+.page-heading {
+  align-items: flex-start;
+  gap: 12px;
+}
+.page-heading > div {
+  min-width: 0;
+}
+.page-heading h1 {
+  font-size: clamp(24px, 3.3vw, 40px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.page-heading p {
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 60ch;
+}
+.page-heading .heading-button {
+  flex-shrink: 0;
+}
+.battle-back,
+.battle-mode-switch button,
+.ranking-tabs button,
+.text-button {
+  min-height: 44px;
+}
+.battle-mode-switch button {
+  min-width: 44px;
+}
+.student-public h1,
+.account-facts dd,
+.friend-list a {
+  overflow-wrap: anywhere;
+}
+
+/* One primary menu. It moves to the bottom on phones instead of being duplicated. */
+.game-header-inner {
+  height: auto;
+  min-height: 80px;
+  gap: 24px;
+  padding-inline: var(--page-gutter);
+}
+.game-nav {
+  margin-left: 0;
+  gap: clamp(12px, 1.8vw, 28px);
+}
+.game-nav button {
+  min-height: 44px;
+  min-width: 44px;
+  letter-spacing: 0.5px;
+}
+.game-header-tools {
+  gap: 6px;
+}
+.game-brand {
+  min-height: 44px;
+}
+.game-icon-button {
+  width: 44px;
+  height: 44px;
+}
+.game-player {
+  padding: 3px;
+}
+.game-xp {
+  padding-inline: 10px;
+}
+.nav-label-short,
+.header-activity {
+  display: none;
+}
+.header-activity-panel {
+  position: absolute;
+  right: 12px;
+  top: calc(100% + 8px);
+  z-index: 5;
+  width: min(300px, calc(100vw - 28px));
+  padding: 16px;
+  border: 1px solid #675183;
+  border-radius: 10px;
+  background: #172034;
+  box-shadow: 0 12px 35px #0008;
+}
+.header-activity-panel p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c8e7a7;
+  font-size: 14px;
+}
+.header-activity-panel button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #625376;
+  border-radius: 6px;
+  padding: 10px;
+  background: #253048;
+  color: #eee4fc;
+  text-align: left;
+}
+
+/* Rooms: information remains visible, but the form no longer follows a tall poster. */
+.duel-lobby {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 24px);
+}
+.duel-intro {
+  min-height: 0;
+  padding: var(--card-gutter);
+}
+.duel-intro h2 {
+  font-size: clamp(24px, 2.8vw, 33px);
+  line-height: 1.25;
+}
+.duel-intro > p {
+  max-width: 50ch;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-top: 16px;
+  color: #b5a6c8;
+}
+.duel-benefits {
+  gap: 12px;
+  margin-top: 20px;
+}
+.duel-benefits > span {
+  font-size: 13px;
+  color: #bca7d0;
+}
+.duel-guest-identity {
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.duel-guest-identity label {
+  font-size: 14px;
+  gap: 8px;
+}
+.duel-guest-identity small,
+.duel-guest-identity a {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #b19bc8;
+}
+.duel-guest-identity a {
+  min-height: 44px;
+  margin-top: 4px;
+}
+.duel-create,
+.duel-join {
+  padding: var(--card-gutter);
+}
+.duel-create h3,
+.duel-join h3 {
+  margin-top: 12px;
+  font-size: clamp(21px, 2.5vw, 25px);
+}
+.duel-create .profile-field,
+.duel-join .profile-field {
+  margin-top: 16px;
+}
+.profile-field > span {
+  font-size: 14px;
+}
+.profile-field small,
+.room-toolbar p,
+.room-members > p,
+.room-settings > p,
+.room-result > p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.room-settings label,
+.room-members li small,
+.room-chat h3 span {
+  font-size: 12px;
+}
+.room-settings input,
+.room-settings select,
+.room-members li button {
+  min-height: 44px;
+}
+.room-toolbar,
+.room-toolbar > div:last-child,
+.panel-heading,
+.profile-form-footer,
+.profile-signout {
+  flex-wrap: wrap;
+}
+.room-options > summary {
+  min-height: 44px;
+}
+.room-options > summary span {
+  float: none;
+  display: block;
+  margin-top: 6px;
+}
+.room-result h2,
+.profile-summary h2,
+.duel-outcome h2,
+.room-result li {
+  overflow-wrap: anywhere;
+}
+.room-management-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+/* Shared educational controls and data stay within the content column. */
+.student-card,
+.career-chapter,
+.study-inspector {
+  padding: var(--card-gutter);
+}
+.edu-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}
+.edu-controls label {
+  min-width: 0;
+}
+.edu-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+}
+.edu-nav button {
+  min-width: 0;
+}
+.edu-lab .edu-buttons label {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.edu-scroll,
+.study-table-scroll {
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+}
+.edu-scroll code,
+.study-inspector p,
+.student-error,
+.feedback,
+.account-connected {
+  overflow-wrap: anywhere;
+}
+.study-node-tray button,
+.study-edge-tray button,
+.study-palette button,
+.study-tabs button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.study-board-title,
+.study-board-bottom,
+.board-top,
+.board-bottom {
+  flex-wrap: wrap;
+}
+.board-tools {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.board-tools button,
+.study-board-bottom button {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.board-viewport,
+.study-viewport {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-color: #9976bd #111b2c;
+}
+.board-viewport {
+  align-items: center;
+  max-height: 60dvh;
+}
+.board-viewport .graph-svg,
+.study-viewport svg {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: auto;
+  touch-action: pan-x pan-y;
+}
+.study-viewport svg {
+  aspect-ratio: 620 / 390;
+}
+.board-viewport .graph-svg {
+  aspect-ratio: 860 / 440;
+}
+.graph-board.is-expanded,
+.study-board.expanded {
+  position: fixed;
+  inset: max(10px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  z-index: 90;
+  min-height: 0;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+}
+.graph-board.is-expanded .board-viewport,
+.study-board.expanded .study-viewport {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+.study-board.expanded svg,
+.edu-presentation .study-viewport svg {
+  height: auto;
+  max-height: none;
+}
+.study-board-bottom small {
+  font-size: 12px;
+  flex: 1 1 180px;
+}
+.edu-presentation {
+  padding: max(16px, env(safe-area-inset-top)) var(--page-gutter)
+    max(16px, env(safe-area-inset-bottom));
+}
+.edu-presentation .edu-session-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.modal-backdrop {
+  padding: max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  overflow-y: auto;
+}
+.modal {
+  max-height: calc(100dvh - 24px);
+  padding: var(--card-gutter);
+}
+.modal-close {
+  min-height: 44px;
+  min-width: 44px;
+}
+.audio-panel {
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+}
+.audio-toggle,
+.audio-controls summary {
+  min-height: 44px;
+}
+
+@media (max-width: 1200px) {
+  .game-header-inner {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-block: 8px 0;
+  }
+  .game-brand {
+    margin-right: auto;
+  }
+  .game-header-tools {
+    margin-left: auto;
+  }
+  .game-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    height: 44px;
+    gap: clamp(12px, 4vw, 44px);
+  }
+  .game-nav button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 850px) {
+  .duel-lobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duel-intro {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .duel-intro > .profile-large-avatar {
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border-radius: 12px;
+  }
+  .duel-intro > .profile-large-avatar svg {
+    width: 26px;
+    height: 26px;
+  }
+  .duel-intro > .profile-kicker {
+    align-self: center;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .duel-intro > h2,
+  .duel-intro > p,
+  .duel-intro > .duel-benefits,
+  .duel-intro > .duel-guest-identity,
+  .duel-intro > .account-connected {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .duel-intro > h2 {
+    font-size: clamp(24px, 4vw, 30px);
+  }
+  .duel-intro:after {
+    font-size: 62px;
+    letter-spacing: -3px;
+    right: 16px;
+    top: 14px;
+  }
+  .duel-benefits {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .duel-guest-identity {
+    padding-top: 14px;
+  }
+  .duel-lobby-forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .duel-lobby-forms > .feedback {
+    grid-column: 1 / -1;
+  }
+  .study-mission-intro,
+  .edu-session-bar {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  html {
+    scroll-padding-block: 76px
+      calc(var(--mobile-nav-height) + 16px + env(safe-area-inset-bottom));
+  }
+  .app-shell {
+    min-height: 100dvh;
+    padding-bottom: calc(
+      var(--mobile-nav-height) + 16px + env(safe-area-inset-bottom)
+    );
+  }
+  main {
+    padding-top: 16px;
+  }
+  .game-header {
+    position: sticky;
+    top: 0;
+    background: #0b0f1b;
+  }
+  .game-header-inner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    min-height: 64px;
+    gap: 8px;
+    padding: max(6px, env(safe-area-inset-top)) var(--page-gutter) 6px;
+  }
+  .game-brand {
+    gap: 6px;
+    margin: 0;
+  }
+  .game-brand > span:last-child {
+    font-size: clamp(17px, 4.5vw, 22px);
+    letter-spacing: -0.8px;
+  }
+  .game-brand-emblem {
+    width: 30px;
+    height: 32px;
+    border-radius: 7px;
+  }
+  .game-brand-emblem svg {
+    width: 21px;
+  }
+  .game-brand small {
+    font-size: 4px;
+    letter-spacing: 1.1px;
+    margin-top: 5px;
+  }
+  .game-header-tools {
+    gap: 0;
+    margin: 0;
+  }
+  .game-player > span:last-child,
+  .game-xp,
+  .history-access {
+    display: none;
+  }
+  .header-activity {
+    display: block;
+  }
+  .game-player-avatar {
+    width: 32px;
+    height: 34px;
+  }
+  .game-player-avatar i {
+    right: -3px;
+    bottom: -3px;
+  }
+  .game-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+    padding: 4px max(6px, env(safe-area-inset-right))
+      env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
+    background: #0d1323;
+    border-top: 1px solid #514164;
+    box-shadow: 0 -6px 24px #03061055;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    z-index: 32;
+  }
+  .game-nav button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 1px;
+    font-size: clamp(9px, 2.4vw, 11px);
+    letter-spacing: 0;
+    line-height: 1.3;
+    border-radius: 7px;
+    color: #acb6ce;
+  }
+  .game-nav svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+  .game-nav button.selected {
+    background: #6f468e30;
+    color: #e0c3ff;
+  }
+  .game-nav button.selected:after {
+    bottom: 0;
+    left: 25%;
+    right: 25%;
+    height: 2px;
+    box-shadow: none;
+  }
+  .game-nav button:focus-visible {
+    outline-offset: -3px;
+  }
+  .nav-label-long {
+    display: none;
+  }
+  .nav-label-short {
+    display: inline;
+  }
+  .page-heading {
+    margin: 6px 0 18px;
+  }
+  .page-heading h1 {
+    font-size: clamp(23px, 6vw, 30px);
+    letter-spacing: -0.4px;
+  }
+  .page-heading p {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+  .eyebrow {
+    font-size: 9px;
+    line-height: 1.5;
+    letter-spacing: 1px;
+  }
+  .page-heading .heading-button {
+    min-width: 44px;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin-top: 18px;
+    font-size: 0;
+  }
+  .heading-button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .duel-lobby-forms {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .duel-create {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .duel-create > .mission-label,
+  .duel-create > h3,
+  .duel-create > label:nth-of-type(-n + 2),
+  .duel-create > .button {
+    grid-column: 1 / -1;
+  }
+  .duel-create .profile-field {
+    min-width: 0;
+  }
+  .duel-intro > p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .duel-benefits > span {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .duel-guest-identity small {
+    font-size: 12px;
+  }
+  .duel-create > .button,
+  .duel-join > .button {
+    margin-top: 16px;
+  }
+  .room-toolbar {
+    gap: 12px;
+    padding-block: 16px;
+  }
+  .room-toolbar > div:last-child {
+    gap: 10px;
+    width: 100%;
+  }
+  .room-toolbar h2 {
+    font-size: 24px;
+  }
+  .room-management-grid {
+    padding: 0 12px 12px;
+    gap: 12px;
+  }
+  .room-management-grid > section {
+    padding: 14px;
+  }
+  .room-result {
+    padding: 16px;
+  }
+  .profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-form-footer .button,
+  .profile-signout .button {
+    min-width: 0;
+  }
+  .profile-guest > p,
+  .profile-signout p,
+  .profile-form-footer p {
+    font-size: 14px;
+  }
+  .profile-trust {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .edu-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 16px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .edu-nav button {
+    font-size: 13px;
+    padding: 10px 6px;
+  }
+  .edu-nav button:last-child {
+    grid-column: 1 / -1;
+  }
+  .student-learning-tabs button {
+    font-size: 12px;
+  }
+  .student-notice {
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .edu-session-bar {
+    padding: 12px;
+    gap: 12px;
+  }
+  .edu-buttons {
+    align-items: stretch;
+  }
+  .edu-buttons > button {
+    flex: 1 1 auto;
+  }
+  .study-board-title {
+    padding: 12px;
+  }
+  .study-board-title > span,
+  .study-board-title small {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .board-top {
+    font-size: 10px;
+    padding: 12px;
+  }
+  .board-top > span + span {
+    font-size: 11px;
+  }
+  .board-bottom {
+    padding: 10px;
+  }
+  .board-tools {
+    margin-left: auto;
+  }
+  .board-tools span {
+    font-size: 12px;
+  }
+  .battle-mode-switch {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    gap: 2px;
+    width: 100%;
+  }
+  .battle-mode-switch button {
+    width: 100%;
+  }
+  .mobile-battle-hud > div {
+    min-width: 0;
+    gap: 6px;
+  }
+  .mobile-battle-hud > div > span {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .mobile-battle-hud strong {
+    font-size: 18px;
+  }
+  .mobile-battle-hud > div:last-child strong {
+    font-size: 11px;
+  }
+  .audio-panel {
+    top: max(70px, calc(64px + env(safe-area-inset-top)));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100dvh - 150px - env(safe-area-inset-bottom));
+    padding: 18px;
+  }
+  .audio-toggle {
+    flex-wrap: wrap;
+  }
+  .audio-panel p,
+  .audio-panel > small {
+    font-size: 13px;
+  }
+  .modal-backdrop {
+    align-items: center;
+  }
+  .modal h2 {
+    font-size: clamp(23px, 6vw, 30px);
+  }
+  .modal > p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+@media (max-width: 640px) and (max-height: 500px) {
+  .game-header {
+    position: relative;
+  }
+  .board-viewport {
+    max-height: 65dvh;
+  }
+  .audio-panel {
+    top: 10px;
+    max-height: calc(100dvh - 90px);
+  }
+}
+@media (min-width: 641px) {
+  .game-header {
+    backdrop-filter: blur(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .game-nav button,
+  .header-activity-panel,
+  .duel-intro {
+    transition: none;
+    animation: none;
+  }
+}
