@@ -255,3 +255,88 @@ export const friendships = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.lowId, t.highId] })],
 );
+
+export const eduClasses = sqliteTable("edu_classes", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => profiles.userId),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(),
+  createdAt: integer("created_at").notNull(),
+});
+export const eduMembers = sqliteTable(
+  "edu_members",
+  {
+    classId: text("class_id")
+      .notNull()
+      .references(() => eduClasses.id),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    joinedAt: integer("joined_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.classId, t.userId] })],
+);
+export const eduActivities = sqliteTable("edu_activities", {
+  id: text("id").primaryKey(),
+  classId: text("class_id")
+    .notNull()
+    .references(() => eduClasses.id),
+  title: text("title").notNull(),
+  configJson: text("config_json").notNull(),
+  questionsJson: text("questions_json").notNull(),
+  status: text("status").notNull().default("open"),
+  createdAt: integer("created_at").notNull(),
+  dueAt: integer("due_at"),
+});
+export const eduSessions = sqliteTable(
+  "edu_sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId),
+    mode: text("mode").notNull(),
+    lessonId: text("lesson_id"),
+    activityId: text("activity_id").references(() => eduActivities.id),
+    configJson: text("config_json").notNull(),
+    questionsJson: text("questions_json").notNull(),
+    status: text("status").notNull().default("active"),
+    createdAt: integer("created_at").notNull(),
+    deadline: integer("deadline"),
+    finishedAt: integer("finished_at"),
+  },
+  (t) => [
+    index("edu_sessions_user_idx").on(t.userId, t.createdAt),
+    index("edu_sessions_activity_idx").on(t.activityId, t.userId),
+    unique("edu_sessions_participation_unique").on(t.activityId, t.userId),
+  ],
+);
+export const eduAnswers = sqliteTable(
+  "edu_answers",
+  {
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => eduSessions.id),
+    questionIndex: integer("question_index").notNull(),
+    attempt: integer("attempt").notNull(),
+    answerJson: text("answer_json").notNull(),
+    correct: integer("correct").notNull(),
+    hints: integer("hints").notNull(),
+    submittedAt: integer("submitted_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.questionIndex, t.attempt] })],
+);
+export const eduHints = sqliteTable(
+  "edu_hints",
+  {
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => eduSessions.id),
+    questionIndex: integer("question_index").notNull(),
+    level: integer("level").notNull(),
+    usedAt: integer("used_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.questionIndex, t.level] })],
+);

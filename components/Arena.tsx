@@ -515,7 +515,7 @@ export default function Arena({
     history: ["REGISTRO DE BATALHAS", "Cada conexão conta uma história."],
     learn: [
       "ACADEMIA DE GRAFOS",
-      "Treine os assuntos da sua prova, uma jogada por vez.",
+      "Aprenda conceitos, pratique e acompanhe sua evolução.",
     ],
     profile: ["CARD DO JOGADOR", "Sua identidade dentro e fora da arena."],
     duel: [
