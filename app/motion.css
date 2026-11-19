@@ -1,0 +1,181 @@
+/* Feedback follows real UI state. No timers delay actions or algorithm steps. */
+:root {
+  --action-fast: 140ms;
+  --action-enter: 220ms;
+  --action-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  summary {
+    transition:
+      color var(--action-fast),
+      background-color var(--action-fast),
+      border-color var(--action-fast),
+      box-shadow var(--action-fast),
+      opacity var(--action-fast);
+  }
+  input,
+  select,
+  textarea {
+    transition:
+      border-color var(--action-fast),
+      box-shadow var(--action-fast);
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    box-shadow: 0 0 0 3px #b794f126;
+  }
+  .student-login,
+  .student-public,
+  .duel-lobby,
+  .profile-layout,
+  .education-hub,
+  .study-academy,
+  .career,
+  .online-ranking,
+  .battle-arena {
+    animation: action-enter var(--action-enter) var(--action-ease) both;
+  }
+  .edu-question,
+  .edu-lesson,
+  .edu-results,
+  .study-inspector,
+  .room-result,
+  .duel-outcome {
+    animation: action-enter var(--action-enter) var(--action-ease) both;
+  }
+  .algorithm-step-message,
+  .feedback,
+  .student-error,
+  .edu-feedback,
+  .study-feedback,
+  .room-chat-log > div {
+    animation: action-feedback var(--action-enter) var(--action-ease) both;
+  }
+  .modal-backdrop {
+    animation: action-enter 160ms ease-out both;
+  }
+  .modal {
+    animation: action-dialog 220ms var(--action-ease) both;
+  }
+  details[open] > .audio-panel,
+  details[open] > .header-activity-panel {
+    animation: action-menu 180ms var(--action-ease) both;
+  }
+  .game-nav button.selected > svg {
+    animation: action-icon 240ms var(--action-ease);
+  }
+  .game-nav button.selected::after {
+    transform-origin: center;
+    animation: action-marker 180ms var(--action-ease);
+  }
+  .edu-nav button[aria-current="page"],
+  .study-tabs button[aria-pressed="true"],
+  .study-node-tray button[aria-pressed="true"],
+  .study-edge-tray button[aria-pressed="true"] {
+    animation: action-enter 180ms ease-out;
+  }
+  .graph-node .node-circle,
+  .study-node circle {
+    transition:
+      fill 180ms ease-out,
+      stroke 180ms ease-out,
+      stroke-width 180ms ease-out;
+  }
+  .graph-edge .edge-line,
+  .study-edge > path:not(:first-child) {
+    transition:
+      stroke 180ms ease-out,
+      stroke-width 180ms ease-out,
+      opacity 180ms ease-out;
+  }
+  .graph-node.active .node-circle,
+  .study-node.is-selected circle:last-of-type,
+  .graph-edge.selected .edge-line,
+  .study-edge.is-selected > path:not(:first-child) {
+    animation: action-select 240ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .game-nav button > svg,
+  .board-tools button > svg,
+  .study-board-bottom button > svg {
+    transition: transform var(--action-fast) var(--action-ease);
+  }
+  .game-nav button:hover > svg,
+  .board-tools button:hover > svg,
+  .study-board-bottom button:hover > svg {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes action-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes action-feedback {
+  from {
+    opacity: 0.25;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes action-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes action-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes action-marker {
+  from {
+    opacity: 0.3;
+    transform: scaleX(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes action-icon {
+  0% {
+    transform: scale(0.85);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes action-select {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}

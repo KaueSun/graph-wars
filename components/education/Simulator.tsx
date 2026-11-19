@@ -181,7 +181,9 @@ export default function Simulator({
             <b>
               Etapa {index + 1}/{trace.steps.length}
             </b>
-            <p>{step.message}</p>
+            <p className="algorithm-step-message" key={`${algorithm}:${index}`}>
+              {step.message}
+            </p>
           </div>
           <StudyBoard
             key={JSON.stringify(graph)}

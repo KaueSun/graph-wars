@@ -196,7 +196,7 @@ export default function StudyBoard({
             return (
               <g
                 key={e.id}
-                className={`study-edge ${e.dashed ? "residual-reverse" : ""}`}
+                className={`study-edge ${selected ? "is-selected" : ""} ${e.dashed ? "residual-reverse" : ""}`}
                 role={onEdge ? "button" : undefined}
                 aria-label={`${graph.directed ? "Arco" : "Aresta"} ${e.from}${graph.directed ? " → " : "–"}${e.to}${e.label ? `, ${e.label}` : ""}`}
                 tabIndex={onEdge && !disabled ? 0 : undefined}
@@ -270,7 +270,7 @@ export default function StudyBoard({
                 tabIndex={disabled ? -1 : 0}
                 aria-label={`Vértice ${n.id}${badges[n.id] ? `, ${badges[n.id]}` : ""}`}
                 aria-pressed={picked}
-                className="study-node"
+                className={`study-node ${picked ? "is-selected" : ""}`}
                 onPointerDown={(event) => {
                   drag.current = {
                     id: n.id,

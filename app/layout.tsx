@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./responsive.css";
+import "./motion.css";
+import ActionMotion from "@/components/ActionMotion";
 export const metadata: Metadata = {
   metadataBase: new URL("https://graph-wars-rouge.vercel.app"),
   title: "Graph Wars — Aprenda uma conexão de cada vez",
@@ -12,7 +14,10 @@ export default function Layout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <ActionMotion />
+        {children}
+      </body>
     </html>
   );
 }
