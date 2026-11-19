@@ -12,4 +12,4 @@ labels: 'area:learning'
 
 **Critérios de aceitação**
 
-- [ ] 
+- [ ]

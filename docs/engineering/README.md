@@ -2,9 +2,9 @@
 
 Produto: apoio ao aprendizado de Teoria dos Grafos, com prática visual, progressão e colaboração entre alunos. Baseline: 19/11/2026. Este conjunto descreve o comportamento implementado e distingue limites atuais de evolução planejada. Documentos Markdown e diagramas Mermaid são versionados com o código.
 
-**Produção:** https://graph-wars-rouge.vercel.app/  
-**Código:** https://github.com/KaueSun/graph-wars  
-**Quadro:** https://github.com/users/KaueSun/projects/2  
+**Produção:** https://graph-wars-rouge.vercel.app/
+**Código:** https://github.com/KaueSun/graph-wars
+**Quadro:** https://github.com/users/KaueSun/projects/2
 **Versão:** milestone v5; issues #1–#4.
 
 ## Índice
