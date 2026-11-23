@@ -93,6 +93,7 @@ export default function GraphBoard({
           className="graph-svg"
           style={{
             width: fit ? "100%" : `${zoom * 100}%`,
+            height: fit && expanded ? "100%" : undefined,
             minWidth: fit ? 0 : 660 * zoom,
           }}
           viewBox="0 0 860 440"

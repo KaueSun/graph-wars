@@ -120,6 +120,7 @@ export default function StudyBoard({
           aria-label={label}
           style={{
             width: fit ? "100%" : `${zoom * 100}%`,
+            height: fit && expanded ? "100%" : undefined,
             minWidth: fit ? 0 : 560 * zoom,
           }}
         >

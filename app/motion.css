@@ -36,7 +36,7 @@
   .career,
   .online-ranking,
   .battle-arena {
-    animation: action-enter var(--action-enter) var(--action-ease) both;
+    animation: action-enter var(--action-enter) var(--action-ease);
   }
   .edu-question,
   .edu-lesson,
@@ -44,7 +44,7 @@
   .study-inspector,
   .room-result,
   .duel-outcome {
-    animation: action-enter var(--action-enter) var(--action-ease) both;
+    animation: action-enter var(--action-enter) var(--action-ease);
   }
   .algorithm-step-message,
   .feedback,
@@ -52,17 +52,17 @@
   .edu-feedback,
   .study-feedback,
   .room-chat-log > div {
-    animation: action-feedback var(--action-enter) var(--action-ease) both;
+    animation: action-feedback var(--action-enter) var(--action-ease);
   }
   .modal-backdrop {
-    animation: action-enter 160ms ease-out both;
+    animation: action-enter 160ms ease-out;
   }
   .modal {
-    animation: action-dialog 220ms var(--action-ease) both;
+    animation: action-dialog 220ms var(--action-ease);
   }
   details[open] > .audio-panel,
   details[open] > .header-activity-panel {
-    animation: action-menu 180ms var(--action-ease) both;
+    animation: action-menu 180ms var(--action-ease);
   }
   .game-nav button.selected > svg {
     animation: action-icon 240ms var(--action-ease);
