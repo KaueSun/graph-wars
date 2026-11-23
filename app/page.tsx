@@ -1,5 +1,6 @@
 import Arena from "@/components/Arena";
 import { accountSignInPath, accountSignOutPath } from "@/lib/server/auth";
+import { initialPage } from "@/lib/navigation";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -14,14 +15,7 @@ export default async function Page({
       : "/?view=profile";
   return (
     <Arena
-      initialView={
-        params.view === "profile" ||
-        params.view === "duel" ||
-        params.view === "learn" ||
-        params.view === "ranking"
-          ? params.view
-          : "arena"
-      }
+      initialView={initialPage(params.view)}
       authPaths={{
         signIn: accountSignInPath(returnTo),
         signOut: accountSignOutPath("/?view=profile"),

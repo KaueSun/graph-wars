@@ -2,6 +2,12 @@
 
 **Aplicação oficial:** https://graph-wars-rouge.vercel.app/ · **[Engenharia de software](docs/engineering/README.md)**
 
+## Comece pelo estudo
+
+A página inicial reúne **Aprender** (aulas e trilhas), **Praticar** (exercícios e provas), **Laboratório** (algoritmos passo a passo) e **Monitoria** (turmas e atividades). **Meu progresso** abre o histórico educacional. **Desafios e Batalhas** e o menu **Jogar** mantêm o acesso à arena; salas, missão diária e ranking continuam disponíveis.
+
+Os endereços `/?view=learn&tool=learn`, `/?view=learn&tool=exams`, `/?view=learn&tool=simulator` e `/?view=learn&tool=mentor` abrem as quatro áreas diretamente. O lobby está em `/?view=arena`; `/?view=daily` e `/?view=history` também aceitam recarregamento. A organização preserva o tema roxo e não exige cadastro para experimentar aulas e exercícios.
+
 ## Evolução educacional — em revisão
 
 **[Documentação da plataforma educacional](docs/education/README.md)** · **[Guia do aluno e monitor](docs/education/guide.md)** · **[Validação e limitações](docs/education/validation.md)**

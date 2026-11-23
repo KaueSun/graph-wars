@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./responsive.css";
+import "./home.css";
 import "./motion.css";
 import ActionMotion from "@/components/ActionMotion";
 export const metadata: Metadata = {

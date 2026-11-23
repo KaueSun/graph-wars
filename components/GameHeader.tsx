@@ -3,6 +3,7 @@ import {
   Flame,
   Gamepad2,
   History,
+  House,
   Medal,
   Network,
   MoreHorizontal,
@@ -12,16 +13,14 @@ import {
 } from "lucide-react";
 import AudioControls from "./AudioControls";
 import type { GameAudio } from "./useGameSound";
+import type { Page } from "@/lib/navigation";
 type Props = {
   page: string;
   name: string;
   level: number;
   xp: number;
   audio: GameAudio;
-  onNavigate: (
-    page:
-      "arena" | "duel" | "daily" | "ranking" | "history" | "learn" | "profile",
-  ) => void;
+  onNavigate: (page: Page) => void;
 };
 export default function GameHeader({
   page,
@@ -36,7 +35,7 @@ export default function GameHeader({
       <div className="game-header-inner">
         <button
           className="game-brand"
-          onClick={() => onNavigate("arena")}
+          onClick={() => onNavigate("home")}
           aria-label="Graph Wars, início"
         >
           <span className="game-brand-emblem">
@@ -48,6 +47,14 @@ export default function GameHeader({
           </span>
         </button>
         <nav className="game-nav" aria-label="Menu do jogo">
+          <button
+            className={page === "home" ? "selected" : ""}
+            aria-current={page === "home" ? "page" : undefined}
+            onClick={() => onNavigate("home")}
+          >
+            <House size={15} />
+            INÍCIO
+          </button>
           <button
             className={page === "learn" ? "selected" : ""}
             aria-current={page === "learn" ? "page" : undefined}

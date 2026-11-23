@@ -8,6 +8,14 @@
     "smallControls": []
   },
   {
+    "id": "play",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
     "id": "profile",
     "width": 320,
     "documentWidth": 305,
@@ -60,6 +68,14 @@
     "width": 320,
     "documentWidth": 305,
     "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
     "scrollWidth": 305,
     "smallControls": []
   },
@@ -136,6 +152,14 @@
     "smallControls": []
   },
   {
+    "id": "home",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
     "id": "rooms",
     "width": 375,
     "documentWidth": 360,
@@ -208,11 +232,11 @@
     "smallControls": []
   },
   {
-    "id": "play",
-    "width": 320,
-    "documentWidth": 305,
-    "heading": "GRAPHWARS.",
-    "scrollWidth": 305,
+    "id": "home",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 360,
     "smallControls": []
   },
   {
@@ -288,6 +312,14 @@
     "smallControls": []
   },
   {
+    "id": "home",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
     "id": "rooms",
     "width": 430,
     "documentWidth": 415,
@@ -360,6 +392,14 @@
     "smallControls": []
   },
   {
+    "id": "home",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
     "id": "rooms",
     "width": 768,
     "documentWidth": 753,
@@ -432,6 +472,14 @@
     "smallControls": []
   },
   {
+    "id": "home",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
     "id": "rooms",
     "width": 1024,
     "documentWidth": 1009,
@@ -504,6 +552,14 @@
     "smallControls": []
   },
   {
+    "id": "home",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
     "id": "rooms",
     "width": 1440,
     "documentWidth": 1425,
@@ -572,6 +628,14 @@
     "width": 1440,
     "documentWidth": 1425,
     "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
     "scrollWidth": 1425,
     "smallControls": []
   },

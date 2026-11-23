@@ -1,0 +1,172 @@
+/* Educational entry point; game artwork and controls remain in the arena. */
+.education-home {
+  display: grid;
+  gap: clamp(14px, 2vw, 22px);
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.home-hero {
+  padding: clamp(20px, 3.5vw, 42px);
+  border: 1px solid #59436e;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 100% 0, #754b9630, transparent 65%), #121827;
+}
+.home-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c2a3e5;
+  font-family: var(--display);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.8px;
+}
+.home-eyebrow > span {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  background: #bc8fec;
+  box-shadow: 0 0 12px #b788ea88;
+}
+.home-hero h1 {
+  max-width: 21ch;
+  margin: 16px 0 14px;
+  color: #f0ebfc;
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.8px;
+  text-wrap: balance;
+}
+.home-hero h1 > span {
+  color: #c7a3f4;
+}
+.home-hero > p {
+  max-width: 60ch;
+  color: #bac5db;
+  font-size: clamp(14px, 1.4vw, 17px);
+  line-height: 1.65;
+}
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.home-actions .button {
+  flex: 1 1 190px;
+  min-width: 0;
+  max-width: 260px;
+  min-height: 44px;
+}
+.home-actions .button > svg {
+  flex-shrink: 0;
+}
+.home-welcome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #a7b893;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.home-welcome > svg {
+  flex-shrink: 0;
+}
+.home-destinations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.home-destination,
+.home-battles {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid #3f405e;
+  border-radius: 10px;
+  background: #151e30;
+  color: #d8c3f2;
+  text-align: left;
+  cursor: pointer;
+}
+.home-destination-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border: 1px solid #765395;
+  border-radius: 10px;
+  background: #61418025;
+  color: #c7a1f0;
+}
+.home-destination-copy,
+.home-battles > span:nth-child(2) {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.home-destination strong,
+.home-battles strong {
+  color: #ece6f9;
+  font-family: var(--display);
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.home-destination-copy > span {
+  color: #bfa4dd;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.home-destination small,
+.home-battles > span > span {
+  color: #adbbd2;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.home-battles {
+  background: #191828;
+}
+.home-destination:hover,
+.home-battles:hover {
+  border-color: #ac80d9;
+  background: #242439;
+}
+.home-destination:focus-visible,
+.home-battles:focus-visible {
+  outline: 2px solid #c5ee9b;
+  outline-offset: 3px;
+}
+@media (min-width: 600px) {
+  .home-destinations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (max-width: 400px) {
+  .home-destination,
+  .home-battles {
+    grid-template-columns: 32px minmax(0, 1fr) 16px;
+    gap: 10px;
+    padding: 14px;
+  }
+  .home-destination-icon {
+    width: 32px;
+    height: 38px;
+  }
+  .home-destination-icon > svg {
+    width: 21px;
+  }
+  .home-actions .button {
+    max-width: none;
+  }
+}

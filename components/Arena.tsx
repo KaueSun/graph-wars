@@ -35,6 +35,8 @@ import {
 } from "lucide-react";
 import GameHeader from "./GameHeader";
 import GameLobby from "./GameLobby";
+import EducationHome from "./EducationHome";
+import type { Page } from "@/lib/navigation";
 import GameHUD from "./GameHUD";
 import { useGameSound } from "./useGameSound";
 import dynamic from "next/dynamic";
@@ -88,8 +90,6 @@ type RecordItem = {
   hints: number;
   mistakes: number;
 };
-type Page =
-  "arena" | "daily" | "ranking" | "history" | "learn" | "profile" | "duel";
 type Modal = "help" | "result" | "circuit" | null;
 const STORAGE = "graph-wars-v1";
 const formatTime = (n: number) =>
@@ -99,9 +99,9 @@ const formatTime = (n: number) =>
 
 export default function Arena({
   authPaths,
-  initialView = "arena",
+  initialView = "home",
 }: {
-  initialView?: "profile" | "duel" | "arena" | "learn" | "ranking";
+  initialView?: Page;
   authPaths: { signIn: string; signOut: string };
 }) {
   const auth = useAccount();
@@ -113,8 +113,12 @@ export default function Arena({
   const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
   const [page, setPage] = useState<Page>(initialView);
   const [mode, setMode] = useState<Mode>("path");
-  const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
-  const [seed, setSeed] = useState("first-contact");
+  const [difficulty, setDifficulty] = useState<Difficulty>(
+    initialView === "daily" ? "intermediate" : "beginner",
+  );
+  const [seed, setSeed] = useState(() =>
+    initialView === "daily" ? dailySeed() : "first-contact",
+  );
   const graph = useMemo(
     () => generateChallenge(seed, difficulty, mode),
     [seed, difficulty, mode],
@@ -153,16 +157,6 @@ export default function Arena({
   const [circuitDifficulty, setCircuitDifficulty] =
     useState<Difficulty>("beginner");
 
-  useEffect(() => {
-    const view = new URLSearchParams(window.location.search).get("view");
-    if (
-      view === "profile" ||
-      view === "duel" ||
-      view === "learn" ||
-      view === "ranking"
-    )
-      setPage(view);
-  }, []);
   useEffect(() => {
     if (auth.account) setName(auth.account.displayName);
     else if (auth.guest) setName(auth.guest.displayName);
@@ -305,6 +299,13 @@ export default function Arena({
     sound.play("select");
     window.scrollTo({ top: 0, behavior: "instant" });
     setPage(next);
+    const url = new URL(window.location.href);
+    if (next === "home") url.searchParams.delete("view");
+    else url.searchParams.set("view", next);
+    if (next !== "learn") url.searchParams.delete("tool");
+    if (next !== "duel") url.searchParams.delete("room");
+    url.hash = "";
+    window.history.replaceState(null, "", url);
     setCircuit(null);
     if (next === "daily") {
       newRound("path", "intermediate", day || dailySeed());
@@ -503,6 +504,7 @@ export default function Arena({
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   const pageCopy = {
+    home: ["INÍCIO", "Aprenda uma conexão de cada vez."],
     arena: ["ARENA SOLO", "Sua estratégia entra em campo."],
     daily: ["MISSÃO DIÁRIA", "Um dia. Uma semente. Uma nova conquista."],
     ranking: ["HALL DA FAMA", "Faça sua estratégia entrar para a história."],
@@ -532,7 +534,7 @@ export default function Arena({
       />
       <div className="main-shell">
         <main>
-          {page !== "arena" && (
+          {page !== "arena" && page !== "home" && (
             <div className="page-heading">
               <div>
                 <div className="eyebrow">
@@ -552,7 +554,17 @@ export default function Arena({
               </button>
             </div>
           )}
-          {page === "duel" ? (
+          {page === "home" ? (
+            <EducationHome
+              onStudy={(tool) => {
+                const url = new URL(window.location.href);
+                url.searchParams.set("tool", tool);
+                window.history.replaceState(null, "", url);
+                navigate("learn");
+              }}
+              onBattles={() => navigate("arena")}
+            />
+          ) : page === "duel" ? (
             <DuelPage
               account={auth.account}
               guest={auth.guest}
