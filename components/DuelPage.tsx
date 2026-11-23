@@ -524,9 +524,19 @@ export default function DuelPage({
               Jogando como {account.displayName}
             </span>
           )}
+          <nav className="duel-shortcuts" aria-label="Acesso rápido às salas">
+            <a href="#create-room">
+              <Plus size={16} />
+              Criar sala
+            </a>
+            <a href="#join-room">
+              <Link2 size={16} />
+              Usar código
+            </a>
+          </nav>
         </div>
         <div className="duel-lobby-forms">
-          <section className="duel-create">
+          <section id="create-room" className="duel-create" tabIndex={-1}>
             <span className="mission-label">
               <Plus size={16} />
               CRIAR UMA SALA
@@ -600,7 +610,7 @@ export default function DuelPage({
               <ArrowRight size={16} />
             </button>
           </section>
-          <section className="duel-join">
+          <section id="join-room" className="duel-join" tabIndex={-1}>
             <span className="mission-label">
               <Link2 size={16} />
               RECEBEU UM CONVITE?

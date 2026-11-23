@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LESSONS,
   MODULES,
@@ -47,6 +47,29 @@ export default function EducationHub({ storageKey }: { storageKey: string }) {
     [bankTopic, setBankTopic] = useState(""),
     [bankType, setBankType] = useState("");
   const key = `${storageKey}:education-v1`;
+  const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navigation.current;
+    if (!nav) return;
+    function reveal() {
+      const selected = nav!.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!selected || nav!.scrollWidth <= nav!.clientWidth) return;
+      // Scroll only the menu; resizing must never reset or move the activity.
+      const offset =
+        selected.getBoundingClientRect().left -
+        nav!.getBoundingClientRect().left;
+      nav!.scrollTo({
+        left:
+          nav!.scrollLeft +
+          offset -
+          (nav!.clientWidth - selected.offsetWidth) / 2,
+      });
+    }
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [view, session?.id]);
   async function load() {
     setError("");
     try {
@@ -140,7 +163,7 @@ export default function EducationHub({ storageKey }: { storageKey: string }) {
     );
   return (
     <section className="education-hub">
-      <nav className="edu-nav" aria-label="Modos educacionais">
+      <nav ref={navigation} className="edu-nav" aria-label="Modos educacionais">
         {tabs.map((tab) => (
           <button
             key={tab.id}

@@ -94,6 +94,8 @@ Música e efeitos têm botões e volumes independentes. A primeira visita começ
 
 A [revisão de responsividade](docs/qa/responsiveness.md) registra as larguras testadas, fluxos, limitações e capturas antes/depois. A matriz cobre 88 combinações de páginas e resoluções, além dos testes funcionais abaixo.
 
+A [revisão complementar](docs/qa/responsiveness-followup.md) documenta a compactação da Academia, os atalhos das salas, novos ajustes de toque e a correção da ampliação de grafos com animações.
+
 ```sh
 npm test
 npm run typecheck
