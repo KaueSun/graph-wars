@@ -1,0 +1,770 @@
+[
+  {
+    "id": "rooms",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "rooms",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "rooms",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "rooms",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "rooms",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "rooms",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "rooms",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "rooms",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "SALAS MULTIPLAYER",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "play",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "GRAPHWARS.",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "profile",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "CARD DO JOGADOR",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "ranking",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "HALL DA FAMA",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "learn",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "exams",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "simulator",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "mentor",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "progress",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "ACADEMIA DE GRAFOS",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "home",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "Aprenda Teoria dos Grafos do zero.",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 320,
+    "documentWidth": 305,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 305,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 320,
+    "documentWidth": 320,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 320,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 360,
+    "documentWidth": 345,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 345,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 360,
+    "documentWidth": 360,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 375,
+    "documentWidth": 360,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 360,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 375,
+    "documentWidth": 375,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 390,
+    "documentWidth": 375,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 375,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 390,
+    "documentWidth": 390,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 390,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 430,
+    "documentWidth": 415,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 415,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 430,
+    "documentWidth": 430,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 430,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 768,
+    "documentWidth": 753,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 753,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 768,
+    "documentWidth": 768,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 768,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 1024,
+    "documentWidth": 1009,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 1009,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 1024,
+    "documentWidth": 1024,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 1024,
+    "smallControls": []
+  },
+  {
+    "id": "daily",
+    "width": 1440,
+    "documentWidth": 1425,
+    "heading": "MISSÃO DIÁRIA",
+    "scrollWidth": 1425,
+    "smallControls": []
+  },
+  {
+    "id": "history",
+    "width": 1440,
+    "documentWidth": 1440,
+    "heading": "REGISTRO DE BATALHAS",
+    "scrollWidth": 1440,
+    "smallControls": []
+  }
+]

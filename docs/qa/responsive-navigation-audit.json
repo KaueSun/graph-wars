@@ -1,0 +1,604 @@
+[
+  {
+    "width": 320,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "INÍCIO",
+        "width": 47.15625
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "ACADEMIA",
+        "width": 47.171875
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "JOGAR",
+        "width": 47.171875
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "SALAS",
+        "width": 47.15625
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 47.171875
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "RANKING",
+        "width": 47.171875
+      }
+    ],
+    "client": 305,
+    "scroll": 305
+  },
+  {
+    "width": 360,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "INÍCIO",
+        "width": 53.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "ACADEMIA",
+        "width": 53.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "JOGAR",
+        "width": 53.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "SALAS",
+        "width": 53.84375
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 53.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "RANKING",
+        "width": 53.828125
+      }
+    ],
+    "client": 345,
+    "scroll": 345
+  },
+  {
+    "width": 375,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "INÍCIO",
+        "width": 56.328125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "ACADEMIA",
+        "width": 56.328125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "JOGAR",
+        "width": 56.328125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "SALAS",
+        "width": 56.34375
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 56.328125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "RANKING",
+        "width": 56.328125
+      }
+    ],
+    "client": 360,
+    "scroll": 360
+  },
+  {
+    "width": 390,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "INÍCIO",
+        "width": 58.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "ACADEMIA",
+        "width": 58.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "JOGAR",
+        "width": 58.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "SALAS",
+        "width": 58.84375
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 58.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "RANKING",
+        "width": 58.828125
+      }
+    ],
+    "client": 375,
+    "scroll": 375
+  },
+  {
+    "width": 430,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "INÍCIO",
+        "width": 65.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "ACADEMIA",
+        "width": 65.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "JOGAR",
+        "width": 65.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "SALAS",
+        "width": 65.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 65.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "RANKING",
+        "width": 65.5
+      }
+    ],
+    "client": 415,
+    "scroll": 415
+  },
+  {
+    "width": 600,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "INÍCIO",
+        "width": 93.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "ACADEMIA",
+        "width": 93.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "JOGAR",
+        "width": 93.84375
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "SALAS",
+        "width": 93.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 93.828125
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "RANKING",
+        "width": 93.84375
+      }
+    ],
+    "client": 585,
+    "scroll": 585
+  },
+  {
+    "width": 640,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "INÍCIO",
+        "width": 100.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "ACADEMIA",
+        "width": 100.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "JOGAR",
+        "width": 100.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "SALAS",
+        "width": 100.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 100.5
+      },
+      {
+        "clipped": false,
+        "height": 59,
+        "text": "RANKING",
+        "width": 100.5
+      }
+    ],
+    "client": 625,
+    "scroll": 625
+  },
+  {
+    "width": 641,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "INÍCIO",
+        "width": 72.1875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "ACADEMIA",
+        "width": 98.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "JOGAR",
+        "width": 75.953125
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "SALAS",
+        "width": 72.734375
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 126.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "RANKING",
+        "width": 90.109375
+      }
+    ],
+    "client": 626,
+    "scroll": 626
+  },
+  {
+    "width": 768,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "INÍCIO",
+        "width": 72.1875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "ACADEMIA",
+        "width": 98.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "JOGAR",
+        "width": 75.953125
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "SALAS",
+        "width": 72.734375
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 126.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "RANKING",
+        "width": 90.109375
+      }
+    ],
+    "client": 753,
+    "scroll": 753
+  },
+  {
+    "width": 850,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "INÍCIO",
+        "width": 72.1875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "ACADEMIA",
+        "width": 98.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "JOGAR",
+        "width": 75.953125
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "SALAS",
+        "width": 72.734375
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 126.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "RANKING",
+        "width": 90.109375
+      }
+    ],
+    "client": 835,
+    "scroll": 835
+  },
+  {
+    "width": 1024,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "INÍCIO",
+        "width": 72.1875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "ACADEMIA",
+        "width": 98.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "JOGAR",
+        "width": 75.953125
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "SALAS",
+        "width": 72.734375
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 126.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "RANKING",
+        "width": 90.109375
+      }
+    ],
+    "client": 1009,
+    "scroll": 1009
+  },
+  {
+    "width": 1200,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "INÍCIO",
+        "width": 72.1875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "ACADEMIA",
+        "width": 98.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "JOGAR",
+        "width": 75.953125
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "SALAS",
+        "width": 72.734375
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 126.46875
+      },
+      {
+        "clipped": false,
+        "height": 44,
+        "text": "RANKING",
+        "width": 90.109375
+      }
+    ],
+    "client": 1185,
+    "scroll": 1185
+  },
+  {
+    "width": 1201,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "INÍCIO",
+        "width": 61.25
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "ACADEMIA",
+        "width": 85.421875
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "JOGAR",
+        "width": 64.671875
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "SALAS",
+        "width": 61.71875
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 111.3125
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "RANKING",
+        "width": 77.734375
+      }
+    ],
+    "client": 1186,
+    "scroll": 1186
+  },
+  {
+    "width": 1440,
+    "buttons": [
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "INÍCIO",
+        "width": 61.25
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "ACADEMIA",
+        "width": 85.421875
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "JOGAR",
+        "width": 64.671875
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "SALAS",
+        "width": 61.71875
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "MISSÃO DIÁRIADIÁRIA",
+        "width": 111.3125
+      },
+      {
+        "clipped": false,
+        "height": 80,
+        "text": "RANKING",
+        "width": 77.734375
+      }
+    ],
+    "client": 1425,
+    "scroll": 1425
+  }
+]
